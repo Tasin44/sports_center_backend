@@ -1,0 +1,82 @@
+এই প্রজেক্টটা (Padelink / AceArena) নির্ভরতার (dependency) ক্রম অনুযায়ী নিচের ৯টি ধাপে সিরিয়ালি করলে কাজ সবচেয়ে গোছানো ও ঝামেলামুক্ত হবে:
+
+ধাপ ০: শুরু করার আগে (Client থেকে নেওয়া ও ফিক্স করা)
+Nadia-র কাছ থেকে ৩৭টি ক্লাবের ফাইল, Privacy Policy & Terms-এর টেক্সট + ভার্সন নম্বর, এবং কিছু ছোট কনফ্লিক্ট (যেমন: লেভেল রেঞ্জ ±1 নাকি max 2 consecutive, ইমেইল ভেরিফিকেশন লগইনের আগে না প্রথম ম্যাচের আগে) কনফার্ম করে নেওয়া।
+db.sql মাইগ্রেট করে টেস্ট করা এবং sports, sport_rating_config, ticket_categories সিড (seed) করা।
+
+
+ধাপ ১: Core Setup ও Multi-language (i18n) ফাউন্ডেশন
+প্রজেক্ট স্ট্রাকচার, Auth middleware (JWT + Refresh Token), Role guard (admin vs player, সম্পূর্ণ server-side protected)।
+i18n সিস্টেম শুরুতেই সেট করা (fr ডিফল্ট, en ফলব্যাক, সাথে es, de, it, ar) — যেন কোনো এরর মেসেজ, ইমেইল বা পুশ নোটিফিকেশন হার্ডকোড না হয়।
+Swiss ফরম্যাট (DD.MM.YYYY, 24h, CHF, km, Europe/Zurich)।
+
+
+ধাপ ২: Auth, Privacy Policy, Profile Setup ও Settings
+Signup / Login / Saved Session / Biometric flag (users, refresh_tokens, user_settings)।
+Mandatory Privacy Policy & Terms acceptance + নতুন ভার্সন এলে পরের লগইনে re-accept ব্লক (policy_documents, user_policy_acceptances)।
+Email OTP Verification (২৪ ঘণ্টা ভ্যালিড, ২ মিনিট রিসেন্ড লিমিট; ভেরিফাই না করলে প্রথম ম্যাচ create/join ব্লক + persistent banner)।
+Profile Setup & Edit (user_profiles, user_sports, sport_questions, question_options, user_sport_answers) — ম্যাপ লোকেশন, স্পোর্ট সিলেকশন, প্রশ্নোত্তর থেকে প্রাথমিক লেভেল (Provisional)।
+User Search, Public Profile, Block & Report User (user_blocks, content_reports)।
+
+
+ধাপ ৩: Clubs ও Match Lifecycle (Create, Find, Join, Cancel)
+Clubs API + ৩৭টি ক্লাব সিড (নাম/শহর দিয়ে সার্চ, দূরত্ব অনুযায়ী সর্ট, নির্দিষ্ট খেলার ক্লাব ফিল্টার)।
+Create Match (matches, match_candidate_clubs):
+Solo/Duo প্লেয়ার ক্যাপ (Solo max 1, Duo max 3), লেভেল রেঞ্জ ক্যাপ।
+Court booked (নির্দিষ্ট ১টি ক্লাব) vs Not booked (একাধিক ক্লাব সিলেক্ট + ক্রিয়েটর responsible person)।
+Find / All Matches & Nearby Players (ফিল্টার: sport, type, level, date, time, club, distance radius)।
+Join Request (Accept/Decline), Invite Link, Direct Invite, Waitlist।
+Cancellation & Republication:
+ক্যান্সেল করলে নোটিফিকেশন → Waitlist থাকলে প্রথম জনকে অফার → নাহলে One-tap Republish (৩ ঘণ্টার কম হলে Urgent replacement needed)।
+ক্যান্সেলেশন টাইম অনুযায়ী cancel_bucket ও reliability_credit সেভ করা।
+
+
+ধাপ ৪: Score Entry, Validation, Disputes ও 2-Hour Block (সবচেয়ে গুরুত্বপূর্ণ)
+Score Entry (শুধু অর্গানাইজার round 0 দেবে, আনলিমিটেড + Add Set, standalone tie-break ফ্ল্যাগ)।
+Validation & Dispute Flow:
+1v1-এ অপোনেন্ট, 2v2-এ ৪ জনে ৩ জন কনফার্ম।
+রিজেক্ট করলে সর্বোচ্চ ২টি কারেকশন রাউন্ড, এরপরও একমত না হলে Administrative 0–0 (লেভেলে কোনো প্রভাব নেই)।
+2-Hour Action Block: ম্যাচ শেষের ২ ঘণ্টা পর যে নিজের অ্যাকশন নেয়নি শুধু তার প্রোফাইল স্ট্যাটস ও নতুন ম্যাচ create/join ব্লক (ডিসপিউট সাবমিট করলে ব্লক উঠে যাবে)।
+
+
+ধাপ ৫: Rating Algorithm, Reliability Score ও Statistics
+Rating Formula Engine (K × R × M × (S − P)):
+প্রতিটি খেলার আলাদা লেভেল ও sport_rating_config অনুযায়ী হিসাব।
+rating_history-তে পূর্ণ অডিট + ব্যাখ্যা (reason_key)।
+৩টি validated ম্যাচের পর is_provisional ব্যাজ অটো রিমুভ।
+সিমুলেশন টেস্ট (ক্লায়েন্টের রিকোয়ারমেন্ট অনুযায়ী প্রতিটি খেলার জন্য)।
+Reliability Score Calculation (Attended=1, ≥48h=বাদ, 24–48h=0.75, <24h=0.50, No-show=0; ৫ ম্যাচের নিচে "New Player")।
+Stats API (6টি পিরিয়ড: 1w / 1m / 3m / 6m / 1y / >1y — পিরিয়ড বদলালে চার্ট + সব সংখ্যা একসাথে আপডেট)।
+
+
+ধাপ ৬: Automatic Match Chat, Direct Messages ও Announcements
+Match Group Chat: ম্যাচ পাবলিশেই অটো তৈরি (Sport · Club · Date), জয়েনে অ্যাড, ক্যান্সেলে রিমুভ (আগের মেসেজ রিড-অনলি অ্যাক্সেস), ম্যাচ শেষের ২৪ ঘণ্টা পর পুরো গ্রুপ read_only।
+Direct Messages + Open / Closed ট্যাব + Message Search (FULLTEXT সার্চ)।
+Admin Announcements Channel (সবার উপরে পিন্ড, রিড-অনলি, ইউজারের ভাষায় পুশ)।
+
+
+ধাপ ৭: Community Feed ও Auto Level-Up Post
+Posts, Media, Likes, Comments, Stories (24h expiry), Share Link।
+Auto Level-Up Post: পূর্ণ সংখ্যা ক্রস করলে (যেমন 3.85 → 4.07, কমলে নয়) এবং auto_level_post_enabled = 1 থাকলে অটো পোস্ট তৈরি (posts.rating_history_id)।
+
+
+ধাপ ৮: Support Tickets ও Push/Email Notifications
+Support Tickets (ticket_categories, tickets, ticket_messages, ticket_attachments) — ৮টি ক্যাটাগরি, ৫টি স্ট্যাটাস, অটো প্রায়োরিটি + ইউজার urgent ফ্ল্যাগ, অ্যাডমিন রিপ্লাইয়ে পুশ ও ইমেইল।
+Background Jobs / Cron (outbox_events):
+ম্যাচের ৪৮ ঘণ্টা আগে কোর্ট নট-বুকড রিমাইন্ডার।
+ম্যাচ শেষের ২ ঘণ্টা পর অ্যাকশন ব্লক ট্রিগার।
+স্কোর ভ্যালিডেশন D+1, D+3 রিমাইন্ডার এবং ৫ দিন পর অটো-কনফার্ম।
+ম্যাচ শেষের ২৪ ঘণ্টা পর গ্রুপ চ্যাট read_only করা।
+
+
+ধাপ ৯: Admin Web Dashboard ও Analytics
+
+(ব্যাকএন্ড API তৈরি হয়ে গেলে অ্যাডমিন ড্যাশবোর্ড খুব দ্রুত বানানো যাবে)
+
+Overview & Analytics (Date range filter, returning player %, club activity, attendance/cancellation/no-show rate, level distribution, সব টেবিলের CSV export)।
+User Management (ম্যানুয়াল লেভেল কারেকশন + audit_logs, warning, rated match restriction, suspend/delete)।
+Dispute & Absence Contest Resolution।
+Club Management (Add/Edit/Deactivate)।
+Community Moderation & Announcements (Hide post/comment, review reports, publish announcement)।
+Privacy Policy Version Publisher।
+Ticket Management & Support KPIs (Avg first response time, avg resolution time)।
