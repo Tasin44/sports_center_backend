@@ -1,0 +1,1648 @@
+par 1:
+1 — Reliability score per user - explain this easily for me
+
+Each user has a reliability percentage based on their attendance history.
+
+Calculation: (attended + 0.5 × late cancellations) / total commitments, over the last 20 matches.
+
+Late cancellation = less than 24 h before match start. 
+No-show = 0 weight.
+Displayed on the profile, player card, and match detail screen.
+Below 5 commitments: show "New player" instead of a percentage.
+Color coding: green ≥ 90%, orange 70–89%, red < 70%.
+
+My questions: 
+(i) What is attendance rate here, attendance on all over the match  of any user?
+হ্যাঁ, attendance rate মানে হলো ঐ ইউজার তার সর্বশেষ ২০টি ম্যাচে কতবার আসলে উপস্থিত ছিল তার হিসাব।
+সহজ ব্যাখ্যা:
+ ধরো কেউ ২০টি ম্যাচে কমিটমেন্ট করেছে —
+১৫টিতে সময়মতো এসেছে → পূর্ণ নম্বর পাবে
+৩টি ম্যাচ ২৪ ঘণ্টার আগে বাতিল করেছে → অর্ধেক নম্বর পাবে
+২টিতে একদমই আসেনি → কোনো নম্বর নেই
+হিসাব: (১৫ + ০.৫×৩) / ২০ = ১৬.৫/২০ = ৮২.৫% → Orange
+রঙের কোড:
+🟢 ৯০% বা বেশি = Green
+🟠 ৭০–৮৯% = Orange
+🔴 ৭০% এর নিচে = Red
+৫টির কম ম্যাচ খেলেছে = "New Player" দেখাবে
+
+
+2 — Multi-language support- নিউ ফিচার 
+
+Languages: French (default), English, Spanish, German, Italian.
+
+Full i18n structure required — no hardcoded strings anywhere, including error messages, emails, and push notifications.
+
+Language detected from device on first launch; falls back to English if unsupported.
+
+Language stored on the user record in the database.
+
+Changeable at any time in settings, with immediate effect.
+
+Swiss formats regardless of language: 24h clock, DD.MM.YYYY, Monday week start, CHF, km.
+
+My question:
+Do you want to change the backend api response as like the language user chooses?
+
+
+
+3 — Court reservation status in match creation - explain this easily for me
+
+Mandatory field in "Create a match": "Court already booked" or "Court not yet booked".
+
+No default value — match cannot be published without selecting one.
+
+Status displayed prominently on the match card and match detail screen.
+
+If "not yet booked", the creator is designated as the responsible person and named in the match detail.
+
+The responsible person receives a reminder 24 h before the match if status is still "not booked", with a one-tap button to update it.
+
+Status can be updated at any time; participants are notified of changes.
+
+My questions: 
+(i) I’ve not understand this line
+“If "not yet booked", the creator is designated as the responsible person and named in the match detail.The responsible person receives a reminder 24 h before the match if status is still "not booked", with a one-tap button to update it.Status can be updated at any time; participants are notified of changes.”
+
+ম্যাচ তৈরি করার সময় creator কে বলতে হবে কোর্ট বুক করা হয়েছে কিনা। দুটো অপশন:
+"Court Already Booked" → সব ঠিকঠাক, ম্যাচ পাবলিশ হবে
+"Court Not Yet Booked" → এই ক্ষেত্রে:
+ম্যাচ creator কে "responsible person" হিসেবে চিহ্নিত করা হবে
+ম্যাচ ডিটেইল স্ক্রিনে লেখা থাকবে "কোর্ট বুকিং এর দায়িত্ব: [creator এর নাম]"
+ম্যাচের ২৪ ঘণ্টা আগে যদি এখনো বুক না হয়, creator এর কাছে reminder notification যাবে, সাথে one-tap বাটন থাকবে স্ট্যাটাস আপডেট করার জন্য
+যখনই স্ট্যাটাস আপডেট হবে, ম্যাচের সব participant রা notification পাবে
+
+
+4 — Automatic post on level change - explain this easily for me
+
+When a player crosses a level threshold (e.g. 3.75 → 4.0), a post is automatically published in the community feed.
+Triggered on full level steps only — not on every micro-variation.
+Post content: player name, sport, new level. Likeable and commentable.
+Level increases only — no post on level drops.
+Can be disabled in privacy settings (enabled by default).
+
+My questions: 
+(i)How many level thresholds will be there? How to calculate this
+(ii)What does this mean “Level increases only — no post on level drops.”
+
+PDF অনুযায়ী লেভেল ১ থেকে ১০ পর্যন্ত। প্রতিটি পূর্ণ সংখ্যা একটি threshold।
+ যেমন: ২.৮ → ৩.০, ৫.৭ → ৬.০, ৩.৯ → ৪.০ — এগুলো হলো threshold crossing।
+ মাঝখানের micro change (৩.১ → ৩.৪) এ কোনো পোস্ট হবে না।
+তোমার প্রশ্নের উত্তর (ii):
+ "Level increases only — no post on level drops" মানে:
+লেভেল ৪ থেকে ৫ এ গেলে → অটো পোস্ট হবে ✅
+লেভেল ৫ থেকে ৪ এ নামলে → কোনো পোস্ট হবে না ❌
+ কারণ লেভেল কমা embarrassing হতে পারে, তাই সেটা publicly announce করা হবে না।
+সহজ ব্যাখ্যা:
+ কেউ Level ৫ এ পৌঁছালে community feed এ অটোমেটিক একটা পোস্ট যাবে:
+ "🎉 Alex just reached Level 5 in Padel!"
+ অন্যরা like ও comment করতে পারবে। Privacy settings থেকে এটা বন্ধ করা যাবে।
+
+প্রথমে বুঝো — লেভেল আসলে কী?
+লেভেল হলো ১ থেকে ১০ এর মধ্যে একটা সংখ্যা। কিন্তু এটা সবসময় পূর্ণ সংখ্যা না। যেমন তোমার লেভেল হতে পারে 3.45 বা 4.82 বা 6.10। প্রতিটি ম্যাচের পরে এই সংখ্যা একটু একটু করে বাড়ে বা কমে।
+
+“When a player crosses a level threshold (e.g. 3.75 → 4.0)”
+মানে কী:
+ Threshold মানে একটা সীমা পার করা।
+এখানে threshold হলো প্রতিটি পূর্ণ সংখ্যা — মানে 1.0, 2.0, 3.0, 4.0, 5.0... এগুলো।
+উদাহরণ:
+তোমার লেভেল ছিল 3.75
+ম্যাচ জিতলে, লেভেল বেড়ে হলো 4.02
+তুমি 4.0 এর সীমা পার করে গেছ ✅ → এখন অটো পোস্ট হবে
+আরেকটা উদাহরণ:
+তোমার লেভেল ছিল 3.20
+ম্যাচ জিতলে, লেভেল বেড়ে হলো 3.55
+তুমি কোনো পূর্ণ সংখ্যা পার করোনি ❌ → কোনো পোস্ট হবে না
+
+“Triggered on full level steps only — not on every micro-variation”
+মানে কী:
+ প্রতিটি ম্যাচের পরে লেভেল একটু বাড়ে, যেমন 3.20 → 3.35। এই ছোট ছোট পরিবর্তনে কোনো পোস্ট হবে না।
+পোস্ট শুধুমাত্র হবে যখন তুমি একটা পূর্ণ সংখ্যা পার করবে:
+3.x → 4.0 পার করলে ✅
+4.x → 5.0 পার করলে ✅
+2.x → 3.0 পার করলে ✅
+মাঝখানের ছোট পরিবর্তনে ❌ কোনো পোস্ট নেই।
+
+“Post content: player name, sport, new level”
+মানে কী:
+ যখন পোস্ট হবে, সেই পোস্টে থাকবে:
+Player এর নাম
+কোন sport এ লেভেল বাড়লো (Padel/Tennis/Badminton/Squash)
+নতুন লেভেল কত হলো
+উদাহরণ পোস্ট:
+🎉 Alex just reached Level 4 in Padel!
+এটা সবার community feed এ দেখাবে।
+
+“Level increases only — no post on level drops”
+মানে কী:
+লেভেল বাড়লে → পোস্ট হবে ✅
+লেভেল কমলে → কোনো পোস্ট হবে না ❌
+কেন? কারণ লেভেল কমাটা embarrassing হতে পারে। কেউ চায় না সবাই জানুক তার লেভেল কমে গেছে। তাই শুধু ভালো খবরই (লেভেল বাড়া) publicly share হবে।
+উদাহরণ:
+তোমার লেভেল 5.10 থেকে কমে 4.85 হলো → কোনো পোস্ট নেই, শুধু তুমি নিজে দেখতে পাবে
+
+“Can be disabled in privacy settings (enabled by default)”
+মানে কী:
+ Default এ এই feature চালু থাকবে। মানে লেভেল বাড়লে অটোমেটিক পোস্ট হবে।
+কিন্তু কোনো player যদি চায় এই পোস্ট না হোক, সে Settings → Privacy তে গিয়ে এটা বন্ধ করে দিতে পারবে।
+তাহলে তার লেভেল বাড়লেও community feed এ কোনো পোস্ট যাবে না, শুধু সে নিজে দেখতে পাবে।
+
+এখন পুরোটা এক সাথে বোঝো:
+ধরো তোমার Padel লেভেল 3.85।
+তুমি একটা ম্যাচ জিতলে। Formula অনুযায়ী তোমার লেভেল বাড়লো এবং হলো 4.07।
+তুমি 4.0 এর সীমা পার করলে। তাই:
+Community feed এ অটো পোস্ট যাবে: “🎉 Alex just reached Level 4 in Padel!”
+অন্যরা like ও comment করতে পারবে
+তুমি যদি privacy settings এ বন্ধ করে রাখতে, তাহলে এই পোস্ট হতো না
+এরপর তুমি আরো কিছু ম্যাচ খেললে এবং লেভেল হলো 4.63। কোনো পোস্ট নেই কারণ তুমি ৫.০ এখনো পার করোনি।
+এরপর তুমি কয়েকটা ম্যাচ হারলে, লেভেল কমে 3.91 হলো। কোনো পোস্ট নেই কারণ লেভেল কমায় পোস্ট হয় না।
+
+
+
+5 — Email verification before first match
+A user cannot create or join their first match until their email address is verified.
+Verification: one-time link or code sent by email, valid 24 h, resendable (rate-limited: max once every 2 minutes).
+A persistent banner reminds the user until verified, with a direct link to the verification screen.
+An email already used by another account is rejected.
+No phone verification — the phone number is collected at signup as contact info only, with no verification step.
+Still provision the phone verification field in the database for a potential future rollout.
+
+My understanding: 
+Actually without verification , the user can’t login on the app, so without login he cannot do any operations on the app
+
+User signup করতে পারবে ✅
+Login করতে পারবে ✅
+অ্যাপের ভেতরে ঢুকতে পারবে ✅
+কিন্তু প্রথম ম্যাচ create বা join করতে পারবে না ❌ — যতক্ষণ না email verify হচ্ছে
+একটা persistent banner সবসময় দেখাবে "Please verify your email"
+Verification link ২৪ ঘণ্টা valid, প্রতি ২ মিনিটে একবার resend করা যাবে
+Phone number শুধু contact info হিসেবে নেওয়া হবে, verify করতে হবে না, তবে database এ field রাখতে হবে ভবিষ্যতের জন্য
+
+
+6 — Score entry and validation- explain this easily for me
+Only one player enters the score. The score is locked for editing until validated.
+Validations required: 1v1 → opponent must confirm / 2v2 → 3 of 4 players must confirm (the person who entered the score counts as
+one).
+Each player receives a notification asking them to validate, with reminders at D+1 and D+3.
+A player can reject and propose a corrected score — this opens a dispute handled by the admin.
+
+A disputed score is frozen: no level update until the dispute is resolved.
+If nobody validates within 7 days, the entered score is automatically confirmed. Players are notified of this deadline at the time of
+Entry.
+
+সহজ ব্যাখ্যা:
+শুধুমাত্র একজন স্কোর enter করবে
+একবার enter করলে সে নিজে আর edit করতে পারবে না যতক্ষণ না validate হয়
+Validation নিয়ম:
+1v1 ম্যাচে → শুধু opponent confirm করলেই হবে
+2v2 ম্যাচে → ৪ জনের মধ্যে ৩ জন confirm করতে হবে (যে enter করেছে সে নিজেও একজন)
+Timeline:
+ম্যাচের পরে সবাই notification পাবে
+D+1 (পরের দিন) এবং D+3 (৩ দিন পরে) reminder যাবে
+৭ দিনের মধ্যে কেউ validate না করলে স্কোর অটো confirm হয়ে যাবে
+Dispute হলে:
+যে একমত না সে corrected score propose করতে পারবে
+Dispute open হলে স্কোর freeze হয়ে যাবে
+Admin resolve করার আগে কারো লেভেল আপডেট হবে না
+
+
+7 — Blocked access until results are submitted- explain this easily for me
+
+A player cannot view their profile stats or create/join a new match until they have entered or validated the result of a past match.
+
+Only the player who has not yet taken their own required action is blocked — a player who has already entered or validated is never blocked by others' inaction.
+
+Block activates 2 hours after the match end time.
+
+The block screen names the specific match and links directly to the entry or validation screen.
+The block is lifted immediately after the action is completed.
+
+ম্যাচ শেষ হওয়ার ২ ঘণ্টা পরে, যদি কেউ তার দায়িত্ব পালন না করে (স্কোর enter বা confirm) তাহলে সে:
+নিজের profile stats দেখতে পারবে না
+নতুন ম্যাচ create বা join করতে পারবে না
+গুরুত্বপূর্ণ বিষয়:
+শুধু সেই block হবে যে নিজে এখনো action নেয়নি
+যে already confirm করেছে সে কখনো block হবে না, অন্যরা না করলেও
+Block screen এ clearly দেখাবে কোন ম্যাচের জন্য block, এবং direct link থাকবে সেই screen এ যাওয়ার
+দায়িত্ত টি পালন করার সাথে সাথে block উঠে যাবে 
+
+
+8 — Admin dashboard
+A dedicated admin role, access-controlled server-side (not just hidden in the UI).
+
+Dashboard statistics: number of matches per club / per sport / per period; active and new users; match completion and cancellation rates; no-
+show rate; level distribution per sport; open disputes.
+CSV export for every table.
+
+Admin actions: 
+resolve score disputes and absence contests; manually correct a player's level (with audit trail); 
+manage the club list; -ক্লাবের লিস্ট টা এডমিন ডেশবোরড থেকে এড করে দিব যাতে করে এডমিন ইডিট করতে পারে ডিলিট করতে পারে 
+Hide posts, suspend or delete accounts.
+
+সহজ ব্যাখ্যা:
+ Admin এর ক্ষমতা:
+ক্লাবের লিস্ট add, edit, delete করতে পারবে
+Player এর লেভেল manually ঠিক করতে পারবে (audit trail থাকবে — কে কখন কী করেছে রেকর্ড থাকবে)
+Score dispute resolve করতে পারবে
+Post hide করতে পারবে
+Account suspend বা delete করতে পারবে
+Statistics যা দেখাবে:
+প্রতিটি club এ কতটি ম্যাচ হয়েছে
+কোন sport এ কতটি ম্যাচ
+Active ও নতুন user সংখ্যা
+Match completion, cancellation, no-show rate
+প্রতিটি sport এ level distribution
+Open disputes
+সব table থেকে CSV export করা যাবে।
+
+
+9 — Club dropdown in match creation
+
+The location field in "Create a match" is replaced by a dropdown list of registered clubs. Free text is removed.
+A clubs table must be created and seeded with 37 clubs (file to be provided by Nadia).
+
+(I think this is the required data for the Sports center dashboard)=========\
+আমি নাদিয়াকে আস্ক করব সে যদি এই ডাটা গুলো দিতে পারে, তবে এপ্সের মধ্যেই ইউজার ক্লাব গুলোকে সার্চ করে দেখতে পারবে উইথ তাদের ডিটেইলস 
+
+Required fields per club: name, address, city, coordinates, sports available, number of courts, phone, website.
+
+Search by name or city, sorted by distance from the user's location.
+Only clubs offering the selected sport are shown.
+=====================================================/
+
+Admin interface to add, edit, or deactivate clubs without a new deployment.
+A match cannot be published without selecting a club from the list.
+
+সহজ ব্যাখ্যা:
+ ম্যাচ তৈরির সময় আর free text এ location লেখা যাবে না। শুধু registered club list থেকে select করতে হবে।
+নাদিয়া ৩৭টি club এর spreadsheet দেবে (name, address, city, coordinates, sports, courts, phone, website)
+Admin dashboard থেকে club add/edit/deactivate করা যাবে
+User location থেকে distance অনুযায়ী sort হবে
+যে sport select করা হয়েছে শুধু সেই sport available এমন club দেখাবে
+Club select না করলে ম্যাচ publish হবে না
+
+
+10 — Cancellation: notification and republication
+
+When a player cancels, the organiser(match creator) and all participants are notified immediately, with the name of the cancelling player and the number of spots(sit) now available.
+
+The organiser(Match creator player) receives a one-tap "Republish to find a replacement" button.
+If a waitlist exists, the first person on it is contacted automatically before any public republication.
+
+Republication bumps the match to the top of the feed and sends a targeted notification to players of the right level and within the set radius.
+
+If the cancellation is less than 3 hours before the match, it is flagged "Urgent replacement needed" and the notification is prioritised.
+সহজ ব্যাখ্যা:
+ কেউ ম্যাচ cancel করলে:
+Organizer ও সব participant রা সাথে সাথে notification পাবে — কে cancel করেছে এবং কতটি spot খালি হয়েছে
+Organizer পাবে:
+One-tap "Republish to find replacement" বাটন
+Waitlist থাকলে:
+Public republish করার আগে waitlist এর প্রথম জনকে automatically notify করবে
+Republish হলে:
+ম্যাচ feed এর top এ চলে আসবে
+সঠিক level ও radius এর player দের targeted notification যাবে
+৩ ঘণ্টার কম সময় বাকি থাকলে:
+"🚨 Urgent replacement needed" flag লাগবে
+Notification priority বাড়বে
+
+
+11 — Mandatory privacy policy acceptance
+
+মানে নাদিয়ার থেকে প্রাইভেসি পলিসির ডকুমেন্টস টা নিব, যখন ইউজার সাইন আপের সময় ক্লিক করবে, তখন কত তম ভারশনের প্রাইভেসি পলিসি এক্সেপ্ট করতেছে তা ডাটাবেইজে স্টোর করে রাখব, প্রাইভেসি পলিসি এডমিন ডেশবোরড থেকে সাবমিশনের অপশন রাখব 
+
+Account creation is not possible without explicitly accepting the privacy policy and terms of service.
+Checkbox is unchecked by default. The signup button is disabled until checked.
+Links to both documents must be accessible before accepting.
+
+Databases must store date, time, and version number of the accepted document (required by Swiss nLPD and GDPR).
+On a new version of the policy, re-acceptance is requested at next login; app is blocked until confirmed.
+
+সহজ ব্যাখ্যা:
+Signup এর সময় Privacy Policy ও Terms of Service accept করতে হবে
+Checkbox default এ unchecked থাকবে, check না করলে signup button কাজ করবে না
+Accept করার আগে documents পড়ার link থাকবে
+Database এ store হবে: কোন version, কখন accept করেছে (Swiss nLPD ও GDPR এর জন্য required)
+নতুন version আসলে পরের login এ re-accept চাইবে, confirm না করা পর্যন্ত অ্যাপ blocked থাকবে
+নাদিয়ার কাছ থেকে document ও version number নিতে হবে
+Admin dashboard থেকে নতুন policy submit করার option থাকবে
+
+
+12 — Provisional level for first 3 matches- explain this easily for me
+
+Every user starts with a provisional level per sport until they have played 3 validated matches in that sport.
+Provisional level is shown to all other users: on the profile, player card, and match participant list (dotted badge or equivalent visual treatment).
+
+After 3 validated matches, the level becomes confirmed and the badge is removed automatically.
+
+The level adjustment coefficient is higher during the provisional phase (faster calibration).
+
+নতুন user প্রথম ৩টি validated ম্যাচ খেলার আগ পর্যন্ত তার লেভেল "Provisional" (অস্থায়ী) থাকবে।
+Profile, player card, match list সব জায়গায় dotted badge বা special indicator দেখাবে
+অন্য players বুঝতে পারবে এই player নতুন
+এই phase এ লেভেল calculation এর coefficient বেশি থাকবে — মানে লেভেল দ্রুত adjust হবে
+৩টি validated ম্যাচের পরে badge অটোমেটিক চলে যাবে, লেভেল confirmed হয়ে যাবে
+
+
+
+
+
+13 — General admin notifications
+
+The admin account can publish announcements visible to all users in the messaging section.
+
+A pinned "Announcements" channel at the top of the messaging tab, present for all accounts.
+
+Read-only for regular users — no replies allowed.
+Each announcement triggers a push notification to all users, in their chosen language.
+Full announcement history remains accessible at all times.
+
+সহজ ব্যাখ্যা:
+Admin সব user দের জন্য announcement publish করতে পারবে
+Messaging tab এ সবার উপরে "Announcements" channel pinned থাকবে
+Regular user শুধু পড়তে পারবে, reply করতে পারবে না
+প্রতিটি announcement এ সব user রা push notification পাবে তাদের chosen language এ
+পুরনো সব announcement সবসময় দেখা যাবে
+
+
+
+
+
+14 — Automatic group chat per match- নিউ ফিচার 
+
+A group chat is created automatically when a match is published.
+Players are added to the group when they join the match, and removed if they cancel (read access to prior messages is retained).
+The group closes — becomes read-only — 24 hours after the match end time. It is never deleted.
+Push notifications from the group stop when it closes.
+The conversation history is always accessible from My Matches → Past.
+The group name is auto-generated: sport + club + date.
+
+সহজ ব্যাখ্যা:
+ম্যাচ publish হওয়ার সাথে সাথে অটোমেটিক একটি group chat তৈরি হবে
+Group name: Sport + Club + Date (যেমন: "Padel · Urban Padel Club · 12.10.2026")
+কেউ ম্যাচে join করলে group এ add হবে
+কেউ cancel করলে group থেকে remove হবে, তবে আগের message গুলো read করতে পারবে
+ম্যাচ শেষ হওয়ার ২৪ ঘণ্টা পরে group read-only হয়ে যাবে, delete হবে না
+My Matches → Past থেকে সবসময় conversation history দেখা যাবে
+
+15 — Pending decisions (answer required before dev starts)- explain this easily for me
+
+Spec 1 — Should a low reliability score block a player from joining certain matches, or is it display-only? Default proposal: display-only at
+launch.
+
+Spec 4 — Should level drops also trigger a community post? Default proposal: no.
+
+Spec 5 — Is email verification also required to join a match, or only to create one? Default proposal: required for both.(নাদিয়াকে আস্ক করব, আমরা ত সাইন আপের সময় ইমেইল ভেরিফিকেশন রাখতেছি, ত এখন ইমেইল ভেরিফিকেশন কি আবারো ম্যাচ ক্রিয়েরটের সময় ও রাখব) 
+
+Spec 9 — Should a free-text "other club" fallback be allowed? Default proposal: no.
+
+(মানে নাদিয়া বলেছে এগুলো সে আমাকে দিবে) To provide: the spreadsheet of 37 clubs (fields: name, address, city, lat/lng, sports, courts, phone, website) + the text of the privacy policy and
+terms of service with a version number
+
+
+
+=============================================================================================================================================================
+
+
+Part 2( related to part 1):
+
+Hello Tasin, 
+Thank you for your detailed review and for including the additional features at no extra cost. It means a lot for us. 
+Here is our feedback on each section:
+
+Section 1 — Reliability score
+
+We would like this to be an attendance reliability percentage, completely separate from the player’s sporting level.
+
+Cancellations should have some impact when they happen relatively close to the match, but players who cancel sufficiently far in advance should not be penalised.
+
+We suggest these rules:
+
+* Attends the match: full credit — 1.
+* Cancels at least 48 hours before the match: no penalty; the match is excluded from the calculation.
+* Cancels at least 24 hours but less than 48 hours before the match: 75% credit — 0.75.
+* Cancels less than 24 hours before the match: 50% credit — 0.50.
+* Does not show up without cancelling before the scheduled start: no credit — 0.
+
+Reliability = total credit / number of counted matches × 100.
+
+Example:
+
+A player signs up for 12 matches:
+
+* Attends 8.
+* Cancels 1 at least 48 hours in advance.
+* Cancels 1 between 24 and 48 hours in advance.
+* Cancels 1 less than 24 hours in advance.
+* Does not show up for 1.
+
+The cancellation made at least 48 hours in advance is excluded, leaving 11 counted matches.
+
+Reliability = (8 + 0.75 + 0.50 + 0) / 11 × 100 = 84.1% → Orange.
+
+This percentage only reflects attendance reliability. It does not award points towards the player’s sporting level.
+
+We agree with the colour thresholds:
+
+* Green: 90% or higher.
+* Orange: 70% to below 90%.
+* Red: below 70%.
+
+We also agree with displaying “New Player” until the player has completed 5 matches.
+
+
+section 1 — Reliability Score (নির্ভরযোগ্যতার স্কোর)
+আমাদের আগের formula একটু বদলে দিয়েছে। নতুন নিয়ম:
+ম্যাচে উপস্থিত ছিলে → পূর্ণ credit = 1
+৪৮ ঘণ্টা কিংবা তার আগে cancel করেছ (>=48) → কোনো penalty নেই, এই ম্যাচ হিসাবেই ধরা হবে না
+২৪ থেকে <৪৮ ঘণ্টার মধ্যে cancel করেছ → ৭৫% credit = 0.75
+<২৪ ঘণ্টার কম সময়ে cancel করেছ → ৫০% credit = 0.50
+একদমই আসেনি, cancel ও করেনি → 0
+হিসাব: মোট credit ÷ counted ম্যাচ সংখ্যা × ১০০
+উদাহরণ যেটা দিয়েছে:
+ ১২টি ম্যাচে sign up করেছে:
+৮টিতে এসেছে → 8 credit
+১টি ৪৮ ঘণ্টা আগে cancel → হিসাবে ধরা হবে না
+১টি ২৪–৪৮ ঘণ্টার মধ্যে cancel → 0.75 credit
+১টি ২৪ ঘণ্টার কম সময়ে cancel → 0.50 credit
+১টিতে আসেইনি → 0 credit
+মোট counted ম্যাচ = ১১ (৪৮ ঘণ্টার আগের cancel বাদ)
+ Score = (8 + 0.75 + 0.50 + 0) / 11 × 100 = 84.1% → Orange ✅
+রঙের নিয়ম আগের মতোই থাকবে। "New Player" ৫টি ম্যাচের আগ পর্যন্ত দেখাবে।
+
+
+Section 2 — Languages
+
+Yes, French-speaking users should receive error messages, confirmations, push notifications and emails in French.
+
+If implementing all other languages takes significant time, English can be used as a fallback for those languages initially.
+
+
+Section 2 — Languages (ভাষা)
+হ্যাঁ, backend API response ও user এর ভাষায় হবে। French user রা French এ error, notification, email সব পাবে। অন্য ভাষাগুলো (Spanish, German, Italian) যদি সময়সাপেক্ষ হয়, তাহলে প্রথমে English fallback দিলেও চলবে।
+
+
+Section 3 — Court reservation
+
+Confirmed, except that the reminder should be sent 48 hours before the match, instead of 24 hours.
+
+The organiser should be identified as responsible for booking the court, and participants should be notified whenever the reservation status changes.
+
+Section 3 — Court Reservation (কোর্ট বুকিং স্ট্যাটাস)
+সব confirm। শুধু একটা পরিবর্তন:
+ আগে বলেছিলাম ২৪ ঘণ্টা আগে reminder যাবে → এখন ৪৮ ঘণ্টা আগে reminder যাবে।
+
+
+Section 4 — Player level and automatic posts
+
+This is a core feature of Padelink. We want the rating to reflect performance relative to the difficulty of the match, with a clear explanation of each change.
+
+The system must support padel, tennis, badminton and squash, with separate levels and rating histories for each sport.
+
+We propose the following initial formula, to be tested and calibrated before launch:
+
+New player level = current level + K × R × M × (S − P)
+
+The factors are defined below.
+
+P — Expected probability of winning
+
+
+For doubles, calculate each team’s average level:
+
+Team level = (player 1 level + player 2 level) / 2.
+( I understand that it means avg of both the player level)
+
+
+For singles, use each player’s individual level.
+
+
+
+P = 1 / (1 + 10^((opposing side’s level − own side’s level) / 1.5))
+
+The value 1.5 is an initial calibration parameter. Please keep it configurable separately for each sport.
+
+The partner’s level must therefore be taken into account: a player should not receive an excessive bonus for beating individually stronger opponents if their own partner already makes the teams evenly matched.
+
+
+S — Actual result
+
+* Win: S = 1.
+* Loss: S = 0.
+
+For the initial version, a tied or unfinished session should not affect the rating.
+
+K — Individual adjustment speed
+
+Based on the number of previously validated, rated matches for each player in the relevant sport:
+
+* 0–2 matches: K = 0.60.
+* 3–9 matches: K = 0.40.
+* 10 or more matches: K = 0.20.
+
+This allows faster initial calibration while keeping established players’ levels more stable.
+
+In doubles, teammates use the same expected probability and match result, but their adjustments may differ because their individual K values differ.
+
+R — Repeated-opponent adjustment
+
+Against the same opponent in singles, or the same opposing pair in doubles, within a rolling 30-day period:
+
+* First and second rated matches: R = 1.
+* Third to fifth: R = 0.50.
+* Sixth onwards: R = 0.25.
+
+This applies equally to gains and losses and reduces the impact of repeatedly playing the same opponents.
+
+M — Score-margin adjustment adapted to each sport
+
+The scoring units must be clearly defined:
+
+* Tennis: games won and lost across completed sets.
+* Padel: games won and lost across completed sets.
+* Badminton: points won and lost across completed games.
+* Squash: points won and lost across completed games.
+
+The calculation is:
+
+M = 1 + 0.20 × |units won − units lost| / (units won + units lost)
+
+“Units” means games for tennis/padel and points for badminton/squash. 
+The denominator is the combined total scored by both sides, not just the winning side’s score.
+
+Tennis example: victory 7–6, 6–4
+
+* Games won: 7 + 6 = 13.
+* Games lost: 6 + 4 = 10.
+* Total games: 13 + 10 = 23.
+* M = 1 + 0.20 × 3 / 23 = 1.026.
+
+The normal rating adjustment is multiplied by 1.026, approximately a 2.6% increase in its magnitude.
+
+For a set ending 7–6, count 7 games and 6 games. Do not add the individual tie-break points.
+
+Padel example: victory 6–2, 6–3
+
+* Games won: 6 + 6 = 12.
+* Games lost: 2 + 3 = 5.
+* Total games: 12 + 5 = 17.
+* M = 1 + 0.20 × 7 / 17 = 1.082.
+
+The normal rating adjustment is multiplied by 1.082, approximately an 8.2% increase in its magnitude.
+
+As in tennis, count games, not the points scored within each game.
+
+Badminton example: victory 21–18, 21–15
+
+* Points won: 21 + 21 = 42.
+* Points lost: 18 + 15 = 33.
+* Total points: 42 + 33 = 75.
+* M = 1 + 0.20 × 9 / 75 = 1.024.
+
+The normal rating adjustment is multiplied by 1.024, approximately a 2.4% increase in its magnitude.
+
+Use the actual points entered, including extra points played beyond the usual target score.
+
+Squash example: victory 11–8, 11–9, 11–7
+
+* Points won: 11 + 11 + 11 = 33.
+* Points lost: 8 + 9 + 7 = 24.
+* Total points: 33 + 24 = 57.
+* M = 1 + 0.20 × 9 / 57 = 1.032.
+
+The normal rating adjustment is multiplied by 1.032, approximately a 3.2% increase in its magnitude.
+
+Use the actual points entered, including extended games.
+
+Score-margin implementation rules
+
+* Add together the scores from all completed sets/games, including those lost by the eventual match winner.
+* Calculate M once for the whole match. Do not award a separate rating adjustment for every set.
+* Both sides use the same M. It increases the magnitude of the winners’ gain and the losers’ loss.
+* In tennis and padel, a standalone match tie-break replacing a deciding set must be excluded from M, although it determines the match winner. Its points must not be mixed with regular games.
+* If the match consists only of a standalone tie-break, use M = 1.
+* Unfinished sets/games are excluded from M.
+* The maximum multiplier is 1.20, so the match result and opponent strength remain the main factors.
+
+Please keep the margin coefficient configurable separately for each sport, as the same numerical margin does not necessarily represent the same performance in all four sports.
+
+Examples of the overall level adjustment
+
+For an established player, with K = 0.20 and R = 1:
+
+* Own side’s level 4, opponents’ level 4; win 7–5, 6–4 → approximately +0.10.
+* Own side’s level 4, opponents’ level 5; win 6–4, 6–4 → approximately +0.17.
+* Own side’s level 4, opponents’ level 3; win 6–4, 6–4 → approximately +0.04.
+* Own side’s level 4, opponents’ level 5; lose 4–6, 4–6 → approximately −0.04.
+* Own side’s level 4, opponents’ level 3; lose 4–6, 4–6 → approximately −0.17.
+
+General rating rules and player explanations
+
+Please keep levels between 1 and 10, retain full precision internally and display two decimal places.
+
+Record the participants, team composition and reference levels before the match starts. Apply each validated result only once.
+
+Unresolved disputed results and administrative 0–0 results must have no rating impact.
+
+After each rated match, players should see their previous level, new level, adjustment and a short explanation, for example:
+
+“Your level increased from 4.90 to 5.07 (+0.17) because your team beat a higher-rated team.”
+
+Winning against stronger opponents should bring a player closer to the next level, rather than automatically awarding a whole level.
+
+We agree with automatic posts when a player crosses a full-number level upwards, the privacy option to disable these posts, and no posts for decreases. The post should name the relevant sport.
+
+Before finalising the coefficients, please test simulated player histories for each sport, including initially underestimated or overestimated players, improving players, and players who repeatedly play with the same partner or opponents.
+
+
+Bangla Explanation: 
+Level Calculation — একদম সহজে বাংলায়
+
+মূল সূত্র:
+নতুন লেভেল = বর্তমান লেভেল + K × R × M × (S − P)
+এই সূত্রে ৪টি জিনিস গুণ করতে হয়। একটা একটা করে বুঝি।
+
+প্রথমে একটা Real Example নিই
+ধরো:
+তোমার নাম Alex, Padel খেলো
+তোমার লেভেল 4.00
+তোমার partner এর লেভেল 4.00
+প্রতিপক্ষ দুজনের লেভেল 5.00 এবং 5.00
+তুমি জিতেছ 6–4, 6–4 তে
+তুমি এর আগে 15টি ম্যাচ খেলেছ
+এই প্রতিপক্ষের সাথে এই মাসে এটা ১ম ম্যাচ
+
+Step 1 — S বের করো (সহজ)
+S মানে তুমি জিতলে না হারলে।
+জিতলে → S = 1
+হারলে → S = 0
+Alex জিতেছে, তাই S = 1
+
+Step 2 — P বের করো (জেতার সম্ভাবনা)
+P মানে ম্যাচের আগে algorithm হিসাব করে তুমি কতটুকু জেতার সম্ভাবনা রাখো।
+প্রথমে Team Level বের করো:
+নিজের টিম: (4.00 + 4.00) / 2 = 4.00
+প্রতিপক্ষ টিম: (5.00 + 5.00) / 2 = 5.00
+এরপর P এর সূত্র:
+P = 1 / (1 + 10^((প্রতিপক্ষের লেভেল − নিজের লেভেল) / 1.5))
+হিসাব:
+প্রতিপক্ষ − নিজে = 5.00 − 4.00 = 1.00
+1.00 / 1.5 = 0.667
+10^0.667 = 4.64
+P = 1 / (1 + 4.64) = 1 / 5.64 = 0.177
+মানে হলো তোমার জেতার সম্ভাবনা ছিল মাত্র 17.7% কারণ প্রতিপক্ষ শক্তিশালী ছিল।
+এখন (S − P) বের করো:
+S − P = 1 − 0.177 = 0.823
+এই সংখ্যাটা বড় হওয়ার মানে হলো তুমি যা expected ছিল তার চেয়ে ভালো করেছ। তাই বেশি reward পাবে।
+
+Step 3 — K বের করো (কতটা দ্রুত লেভেল বদলাবে)
+K নির্ভর করে তুমি আগে কতটি ম্যাচ খেলেছ তার উপর।
+আগের ম্যাচ সংখ্যা
+K
+০–২টি
+0.60 (দ্রুত বদলাবে)
+৩–৯টি
+0.40
+১০+ টি
+0.20 (ধীরে বদলাবে)
+
+Alex আগে ১৫টি ম্যাচ খেলেছে, তাই K = 0.20
+
+Step 4 — R বের করো (একই প্রতিপক্ষের বিরুদ্ধে বারবার খেললে)
+R নির্ভর করে গত ৩০ দিনে এই প্রতিপক্ষের বিরুদ্ধে কতবার খেলেছ।
+এই মাসে কততম ম্যাচ
+R
+১ম বা ২য়
+1.00 (পুরো effect)
+৩য় থেকে ৫ম
+0.50 (অর্ধেক effect)
+৬ষ্ঠ থেকে
+0.25 (সামান্য effect)
+
+Alex এর এই মাসে এটা ১ম ম্যাচ, তাই R = 1
+এই নিয়ম কেন? কারণ একই দুর্বল প্রতিপক্ষকে বারবার হারিয়ে লেভেল বাড়ানো ঠেকাতে।
+
+Step 5 — M বের করো (কত বড় ব্যবধানে জিতেছ)
+M মানে score এর ব্যবধান কতটা বড় ছিল।
+সূত্র:
+M = 1 + 0.20 × |জেতা games − হারা games| / (জেতা + হারা games)
+Alex জিতেছে 6–4, 6–4 তে (Padel, তাই games গণনা করব):
+জেতা games: 6 + 6 = 12
+হারা games: 4 + 4 = 8
+মোট games: 12 + 8 = 20
+ব্যবধান: |12 − 8| = 4
+হিসাব:
+M = 1 + 0.20 × 4 / 20
+M = 1 + 0.20 × 0.20
+M = 1 + 0.04
+M = 1.04
+মানে score এর ব্যবধানের জন্য ৪% বেশি reward পাবে।
+M এর সর্বোচ্চ সীমা 1.20 — যতই বড় ব্যবধান হোক 1.20 এর বেশি হবে না।
+
+Step 6 — এখন সব একসাথে বসাও
+নতুন লেভেল = বর্তমান লেভেল + K × R × M × (S − P)
+= 4.00 + (0.20 × 1 × 1.04 × 0.823)
+= 4.00 + (0.20 × 1 × 1.04 × 0.823)
+= 4.00 + 0.171
+= 4.171
+Alex এর লেভেল 4.00 থেকে বেড়ে 4.17 হলো।
+App এ দেখাবে:
+“Your level increased from 4.00 to 4.17 (+0.17) because your team beat a higher-rated team.”
+
+এখন বোঝো কেন এই নিয়ম
+পরিস্থিতি
+কী হয়
+শক্তিশালী প্রতিপক্ষকে হারালে
+S−P বড় → বেশি লেভেল বাড়ে
+দুর্বল প্রতিপক্ষকে হারালে
+S−P ছোট → কম লেভেল বাড়ে
+শক্তিশালীর কাছে হারলে
+S−P ছোট (negative) → কম লেভেল কমে
+দুর্বলের কাছে হারলে
+S−P বড় (negative) → বেশি লেভেল কমে
+নতুন player
+K বেশি → লেভেল দ্রুত adjust হয়
+পুরনো player
+K কম → লেভেল ধীরে বদলায়
+বড় ব্যবধানে জিতলে
+M বেশি → একটু বেশি reward
+কাছাকাছি score এ জিতলে
+M কম → একটু কম reward
+
+
+সারসংক্ষেপ এক লাইনে
+শক্তিশালী প্রতিপক্ষকে বড় ব্যবধানে হারালে বেশি লেভেল বাড়বে। দুর্বলকে হারালে কম বাড়বে। একই প্রতিপক্ষকে বারবার হারালে আরো কম বাড়বে।
+
+
+
+
+
+Section 6 — Score entry, validation and disagreements
+
+Only the organiser enters the initial score. Once submitted, it cannot be directly edited while awaiting validation. A player who rejects it can propose a corrected score through the disagreement process.
+
+Validation thresholds
+
+* Singles: the opponent must confirm.
+* Doubles: 3 out of 4 players must confirm, including the player who submitted the proposed score.
+
+Notifications and required action
+
+All participants receive a notification when a score is submitted.
+
+Once their required action is overdue under the 2-hour rule, players should also see a mandatory prompt when opening the app, directing them to enter, confirm or reject the score before accessing the home screen.
+
+Reminders should be sent on Day 1 and Day 3. The initial score is automatically confirmed after 5 days if the validation threshold has not been reached and no player has rejected it. Automatic confirmation must not override an unresolved disagreement.
+
+Disagreement process: a maximum of two correction rounds
+
+After the initial score has been submitted, players can reject and propose a replacement score a maximum of two times in total for the match, not twice per player.
+
+The sequence is:
+
+1. Initial score submitted.
+2. If rejected, a first corrected score can be proposed.
+3. If that score is rejected, a second and final corrected score can be proposed.
+4. If the final proposal is also rejected, the match is closed as an administrative 0–0 draw.
+
+Each corrected proposal must meet the same validation thresholds.
+
+Every time a player rejects a proposed score, show a clear warning explaining how many correction rounds remain and that failure to agree will result in an administrative 0–0 draw.
+
+The first rejection opens a dispute. All participants — all 4 players in doubles — receive a notification explaining that the disagreement has been recorded and will be visible to the administrator.
+
+Rating updates remain frozen until the score is agreed or the match is closed. An administrative 0–0 draw gives no sporting points and has no effect on player levels; it must not be treated as a played draw by the rating formula.
+
+Administrator review and repeated disputes
+
+The administrator does not need to intervene in every dispute. However, the dashboard should show dispute histories so repeated cases can be reviewed.
+
+Repeated disputes should trigger a review, not an automatic sanction: a player may have legitimate reasons to reject incorrect scores.
+
+If the administrator identifies repeated abusive behaviour, possible actions could include a warning or a temporary restriction on creating or joining rated matches.
+
+We would avoid reducing the player’s sporting level as a disciplinary sanction, because that level should reflect playing ability.
+
+নতুন গুরুত্বপূর্ণ পরিবর্তন:
+শুধু organizer (match creator) প্রথম score দেবে।
+Auto-confirm আগে বলেছিলাম ৭ দিন → এখন ৫ দিন।
+Dispute সর্বোচ্চ ২ বার হবে, তারপর 0–0:
+Organizer score দেয়
+কেউ reject করলে → ১ম corrected score propose করতে পারবে
+সেটাও reject হলে → ২য় ও final corrected score
+সেটাও reject হলে → ম্যাচ administrative 0–0 হিসেবে বন্ধ হবে, কারো লেভেল বদলাবে না
+প্রতিবার reject করার সময় warning দেখাবে — কতবার আর সুযোগ আছে এবং agree না হলে 0–0 হবে।
+Admin সব dispute দেখতে পাবে কিন্তু প্রতিটিতে intervene করতে হবে না। বারবার dispute করলে admin review করবে এবং সম্ভাব্য warning বা temporarily rated match block করতে পারবে।
+
+
+Section 7 — Restricted access
+
+Confirmed. Only players who have not taken the required action should be blocked from viewing their profile statistics or creating/joining new matches.
+
+The screen should identify the relevant match and link directly to the required action. Access should be restored immediately once that action is completed.
+
+Submitting a contestation also counts as taking action, so the player is not blocked while awaiting resolution.
+
+Confirm। একটা নতুন সংযোজন:
+Dispute submit করলেও “action নেওয়া” হিসেবে ধরা হবে — মানে dispute করা player block হবে না। 
+
+Section 9 — Club dropdown
+
+Confirmed. Clubs should be managed from the admin dashboard and available in the dropdown during match creation. The admin should be able to add, edit or remove clubs and their details.
+
+Confirm। Admin dashboard থেকে club add/edit/remove করা যাবে। Match creation এ dropdown থেকে select করতে হবে। 
+
+Section 12 — Provisional level
+
+Confirmed. The provisional badge should appear on the profile, player card and participant list, and be removed after 3 validated, rated matches in the relevant sport.
+
+However, removing this badge should not mean the rating is already highly certain. The adjustment speed should continue to follow the stages described in Section 4.
+
+Levels and calibration histories should be separate for each sport.
+
+Confirm। ৩টি validated ম্যাচের পরে badge চলে যাবে। তবে badge চলে গেলেই লেভেল “certain” না — K factor এর নিয়ম অনুযায়ী adjustment চলতে থাকবে। প্রতিটি sport এর আলাদা লেভেল ও history থাকবে। 
+
+Section 14 — Automatic group chat
+
+Confirmed, including:
+
+* Automatic creation when the match is published.
+* The naming format: Sport + Club + Date.
+* Automatic addition of players when they join.
+* Removal when they cancel, while retaining read access to previous messages.
+* Read-only status 24 hours after the match ends.
+* Permanent access to the conversation history through My Matches → Past.
+
+Thank you again for your work and support!
+
+Best regards,
+Nadia and Mégane
+
+
+
+
+
+
+=============================================================================================================================================================
+part 3:
+change request from client, frontend all the changes made, bakcend changes pending
+New implementation requested by Nadia: 
+It would be helpful to have a search bar for messages.
+Could users also search for other players’ profiles? For example, when tapping a player’s name or photo on a post, it could open their profile and show their posts, level, and the sports they play. This would make it easier to learn more about a player.
+Blocking any user, Report to admin feature  disrectful, admin can block anyone
+French, German, italian, spanish, arabic, 
+share Post in social media like instagram, fb, whatsapp 
+
+
+
+Development Feedback & Required Modifications
+Consolidated product feedback - September 2026
+
+Purpose This document consolidates the requested UI/UX and functional changes for the next Padel Link development iteration. 
+
+Requirements are grouped by feature area for easier implementation and testing.
+
+1. Navigation, Home & Login
+
+1. Top-left logo / Home behaviour
+
+• Remove the logo in the top-left corner, or make it visually transparent/discreet.
+• It should not look like a clickable button that users are expected to press to return to the Home page.
+
+2. Home headline
+• Replace “Your Next Padel Match” with “Your Next Match”.
+• Do not repeat the sport name in the headline.
+
+3. Bottom navigation bar
+• Display the name of each section below its icon at all times.
+• Labels should not appear only after the user taps an icon.
+
+4. Login and saved password-Backend
+• Allow users to save their password and use the device password manager / Face ID autofill.
+• Avoid requiring users to manually re-enter their password every time they log in.
+
+
+
+2. Match Creation & Match Discovery
+
+5. Player level range-Backend
+• In both Create Match and Find Match, users should only be able to select a level within ±1 of their own Level.
+
+• Example: a Level 5 player can select Level 4, Level 5 or Level 6.
+
+6. Match Type information
+• Add a small information icon (i) next to “Match Type”.
+• Tapping it should explain what “Solo” and “Duo” mean.
+
+7. Players Needed - maximum values
+• The “Players Needed” field must have a maximum based on the selected Match Type.
+• Solo: maximum 1 additional player.
+• Duo: maximum 3 additional players.
+
+
+
+8. Court already booked?
+• Add a Yes / No option such as “Court already booked?”.
+• If Yes, show a field allowing the user to select the specific club/court that has already been booked.
+• The booked court should then be clearly displayed in the match details.
+
+9. Club selection when no court is booked
+• If no court has been booked yet, allow the creator to select multiple clubs where they are willing to play.
+• Do not force the user to select only one club before a booking has been made.
+
+10. Open match listing & join requests-Backend 
+• When a match is created with missing players, publish it as an open match listing.
+• Other users can request to join the match/team.
+• The match creator must be able to Accept or Decline each request.
+• A player is only added to the match after the creator accepts the request.
+
+
+3. Match Results
+
+11. Flexible number of sets
+• When entering a match score, do not restrict the user to a predefined number of sets.
+• Add a “+ Add Set” action so users can add as many sets as needed.
+• Allow an added set to be removed before the result is submitted.
+
+
+4. Levels & Visual Identity
+
+12. Level visuals / badges
+• Create 10 distinct visual badges/icons, one for each level.
+• Display all 10 visuals on the same screen at the same time.
+• Prefer one horizontal line; if readability requires it, use two rows.
+• These visuals are informational only: they must not be clickable or selectable.
+• Use them as a clear visual reference/legend for the level system
+
+5. Messages
+13. Open vs. Closed conversations-Backend 
+• Clearly distinguish conversations linked to active/upcoming matches from conversations linked to matches that ended some time ago.
+• Use categories such as “Open” and “Closed” / “History”.
+• Open: upcoming matches, matches still being organised, or matches not yet played.
+• Closed / History: completed matches whose conversations should remain accessible as an archive.
+• Use clear visual separation, ideally with tabs or filters.
+
+
+6. Safety, Support & Profile
+
+14. Block & Report users-Backend 
+• Allow users to block another user.
+• Add a Report function for inappropriate behaviour or problematic profiles.
+• Make these actions accessible from the user profile and/or a conversation.
+
+15. Support / Contact Us
+• Add a Support or Contact Us section in the app.
+• Users should be able to contact the Padel Link team for issues, questions, bugs or other requests.
+
+16. Profile auto-fill-Backend 
+• Automatically populate the user’s name and email address on the Profile page using the information
+entered during registration.
+• Users should not have to enter the same information a second time.
+• Profile information should remain linked to the account registration data.
+Implementation expectation
+The changes should be implemented consistently across the app, with particular attention to clarity, low-
+friction user flows, and avoiding unnecessary repeated input. All new states (e.g. booked/not booked,
+open/closed, join request accepted/declined) should be clearly visible to the user.
+
+
+
+=============================================================================================================================================================
+
+
+Part 4:
+AceArena — Developer Brief #2
+UI & feature corrections — 11 items to fix
+September 13, 2026 · Nadia Yamnahakki · v1.0
+Figma reference: nadiayamna V2 | AceArena Web App || Code_craft
+
+1 — Login: saved session + biometric
+The app must remember the user's session after first login — no password re-entry on every open.-(Backend)
+
+//New feature
+Add support for Face ID / biometric authentication (Touch ID on Android) for quick re-login.
+The biometric option appears in settings and can be enabled/disabled by the user.//
+
+On first login after install, standard email + password is required. 
+Biometric unlocks subsequent sessions.
+
+2 — Logo top left-(Frontend)
+The logo has disappeared from the app. It must be restored.
+Position: top left of the main navigation bar.
+Style: small and discreet — visible brand presence, not dominant. No large banner.
+
+3 — Solo / Duo info tooltip-(Frontend)
+The Solo / Duo information icon ("i") currently appears only in "Create a match".
+It must appear everywhere the user makes this choice:
+Create a match
+Join a match
+Player count selection
+The tooltip content must clearly explain the difference between formats at every step.
+
+4 — Player count limit by format-(Frontend)+-(Backend) 
+Currently the user can select an unlimited number of players. This must be capped based on the chosen format:
+Solo (1v1) → maximum 1 additional player selectable.
+Duo (2v2) → maximum 3 additional players selectable (the creator counts as the 4th).
+The UI must prevent selecting more players than the format allows — the selector is disabled once the cap is reached.
+
+5 — Level selection limit- I didn’t understand 
+Currently the user can select an unlimited number of levels. A cap must be enforced.
+Apply the same limit logic used for match creation and search — maximum 2 consecutive levels selectable (e.g. Level 3 and Level 4 only).
+The selector must prevent selecting non-consecutive or excessive level ranges.
+
+6 — Stats page: level icons without horizontal scroll-(Frontend)
+On the statistics page, level icons currently require horizontal scrolling to access all options.
+All level icons must be visible at once in a grid or wrapped row — no scrollbar.
+The user taps an icon directly to view that level's stats. No swiping required.
+
+
+7 — Messages & alerts: tab navigation-(Frontend)+-(Backend) 
+The current Open / Close toggle must be replaced by two clearly labelled tabs.
+Tabs must be accessible at all times — the user switches between them with a single tap, no need to close one before opening the other.
+Tab labels: "Open" and "Close" (or equivalent — to confirm with Nadia).
+Behaviour must match the existing smooth tab navigation already in place for Alerts / Messages.
+বর্তমানের Open/Close টগল বাটনটি সরিয়ে সেখানে দুটি আলাদা ট্যাব বসাতে হবে: "Open" এবং "Close"।
+যেকোনো সময় ইউজার এক ট্যাপ করেই এই দুটির মধ্যে সুইচ করতে পারবে (একটি বন্ধ না করে অন্যটি খোলার দরকার নেই)। এটি Alerts/Messages-এর মতোই স্মুথভাবে কাজ করবে।
+
+
+8 — Club selection in search / match creation--(Backend)
+Club selection is currently missing from the search and match creation filters.
+The user must be able to select one or more clubs as a filter criterion.
+This applies to both: creating a match and searching / joining a match.
+Club list to be provided by Nadia (37 clubs). See Developer Brief #1, item 9 for the full data structure.
+
+9 — Statistics period options-(Frontend)
+The existing period selector must be updated. Replace the current options with exactly the following:
+1 week / 1 month / 3 months / 6 months / 1 year / More than 1 year
+No other periods. Do not add or keep any others.
+
+
+
+10 — All stats update when period changes-(Backend)
+When the user selects a period, all data on the statistics page must update accordingly:
+The chart / graph
+The stats figures displayed above the chart (matches played, win rate, etc.)
+All other statistics on the page
+Example: selecting "3 months" → chart shows last 3 months, all figures calculated over those 3 months. Switching to "1 year" → everything
+recalculates immediately.
+The period selector controls the entire page, not just the chart.
+
+11 — Video autoplay-(Frontend)
+The video currently requires the user to tap Play manually.
+In a future phase: video should autoplay on screen entry for a smoother experience.
+Not to be developed now — noted here for backlog
+
+
+=============================================================================================================================================================
+
+part 5:
+Admin Dashboard — সম্পূর্ণ Features ও User Flow
+
+Admin এর ৬টি প্রধান Section
+
+1. Overview / Home (ড্যাশবোর্ড হোম)
+Admin login করলে প্রথমে যা দেখবে:
+মোট active users সংখ্যা
+আজকে নতুন registered users
+মোট ম্যাচ সংখ্যা (sport অনুযায়ী)
+চলমান open disputes সংখ্যা
+আজকের scheduled matches
+Sport অনুযায়ী level distribution chart
+Match completion rate vs cancellation rate
+সব table থেকে CSV export বাটন
+
+2. User Management (ব্যবহারকারী ব্যবস্থাপনা)
+দেখতে পাবে:
+সব user এর list (নাম, email, sport, level, reliability score, join date)
+প্রতিটি user এর profile details
+Match history
+Dispute history
+Reliability score breakdown
+করতে পারবে:
+Player এর level manually correct করতে পারবে (কারণসহ audit trail রাখবে)
+Account suspend করতে পারবে (সাময়িক)
+Account permanently delete করতে পারবে
+Rated match create/join থেকে temporarily block করতে পারবে (বারবার dispute করলে)
+Warning পাঠাতে পারবে
+
+3. Match Management (ম্যাচ ব্যবস্থাপনা)
+দেখতে পাবে:
+সব matches এর list (upcoming, ongoing, completed, cancelled)
+Filter করতে পারবে: sport, club, date, status অনুযায়ী
+প্রতিটি match এর details — কারা খেলেছে, score, validation status
+করতে পারবে:
+Match details দেখতে পারবে
+Disputed match গুলো আলাদা করে দেখতে পারবে
+
+4. Dispute Management (বিতর্ক সমাধান)
+এটা Admin এর সবচেয়ে গুরুত্বপূর্ণ কাজগুলোর একটা
+দেখতে পাবে:
+সব open disputes এর list
+প্রতিটি dispute এ কে কোন score দিয়েছে
+কে reject করেছে এবং কোন corrected score propose করেছে
+কতবার dispute হয়েছে এই match এ
+ঐ player এর আগের dispute history
+করতে পারবে:
+Dispute review করতে পারবে
+কোনো score accept করতে পারবে
+Administrative 0–0 দিতে পারবে (কোনো লেভেল change হবে না)
+Player কে temporarily rated match থেকে block করতে পারবে
+
+5. Club Management (ক্লাব ব্যবস্থাপনা)
+দেখতে পাবে:
+৩৭টি registered club এর পুরো list
+প্রতিটি club এর details
+করতে পারবে:
+নতুন club add করতে পারবে এই fields সহ:
+নাম
+Address
+City
+Coordinates (lat/lng)
+Available sports
+Number of courts
+Phone
+Website
+Existing club edit করতে পারবে
+Club deactivate করতে পারবে (delete না করে লুকিয়ে রাখতে পারবে)
+
+6. Community Management (কমিউনিটি ব্যবস্থাপনা)
+দেখতে পাবে:
+Community feed এর সব posts
+করতে পারবে:
+যেকোনো post hide করতে পারবে
+Inappropriate content সরাতে পারবে
+Announcement publish করতে পারবে (সব user দের কাছে যাবে তাদের chosen language এ)
+Announcement history দেখতে পারবে
+
+7. Privacy Policy Management (প্রাইভেসি পলিসি)
+করতে পারবে:
+নতুন version এর Privacy Policy ও Terms of Service upload করতে পারবে
+Version number সেট করতে পারবে
+Publish করলে পরের বার সব user login করলে re-accept করতে বলবে
+
+8. Analytics & Reports (বিশ্লেষণ)
+দেখতে পাবে:
+ক্লাব অনুযায়ী কতটি ম্যাচ হয়েছে
+Sport অনুযায়ী কতটি ম্যাচ
+Time period অনুযায়ী ম্যাচ সংখ্যা
+Active users vs new users
+Match completion rate
+Cancellation rate
+No-show rate
+Level distribution প্রতিটি sport এ
+Open disputes সংখ্যা
+করতে পারবে:
+যেকোনো table CSV export করতে পারবে
+
+Admin User Flow (কীভাবে কাজ করে)
+Login (server-side protected)
+        ↓
+   Overview Dashboard
+        ↓
+  ┌─────────────────────────────────────────┐
+  │                                         │
+Users    Matches    Disputes    Clubs    Community    Analytics
+  │                    │          │
+Profile            Review      Add/Edit
+Review             Score       Club
+  │                    │
+Level Fix          Resolve /
+Warning /          0-0 Close
+Suspend /
+Delete
+
+গুরুত্বপূর্ণ বিষয়
+Admin role সম্পূর্ণ server-side protected — শুধু UI তে hidden না, backend এও সুরক্ষিত
+Admin যখন কারো level manually change করবে, সেটার audit trail রাখা হবে — কে, কখন, কেন change করেছে সব record থাকবে
+Admin panel শুধু web dashboard — mobile app নেই
+
+
+=============================================================================================================================================================
+
+part 6  (reltated to part 5)
+Thanks for sharing the admin dashboard document. Before we finalize the scope, could you let us know whether the following items can be included?
+
+1. Dashboard
+
+* Add a date range filter so we can view data over different periods, such as the past week or month, rather than only today or all-time figures.
+* Show the percentage of players who return after playing their first match.
+* Show how many new players create a match.
+* Show which clubs are most active on the app, based on their posts, stories, and match creation.
+* Show match attendance rates, distinguishing between matches played, cancelled, and missed without notice.
+* Track whether scores are confirmed within the required deadline.
+* Highlight urgent actions, such as open disputes and reports that need to be reviewed, rather than showing only general statistics.
+
+2. Tickets and complaints
+The document already includes a Support and Moderation section. We would like to clarify that when a user submits a ticket or complaint, they should be required to select a ticket title or category. This would allow us to sort and filter requests, identify urgent cases quickly, and prioritize those that need immediate attention.
+
+Could you let us know whether these clarifications and dashboard metrics can be included in the scope?
+
+
+=============================================================================================================================================================
+
+part 7:
+Hello,
+
+First of all, we wanted to inform you that we have not yet been able to test the latest improvements made to the application, as we currently do not have an Android device. We therefore plan to carry out all the checks this weekend.
+
+In the meantime, we wanted to send you our answers regarding the ticket and complaint system so that you can move forward on this point.
+
+1. Ticket Categories
+
+We would like users to be required to select a category when submitting a support request.
+
+Here are the categories we would like to offer:
+
+- *Account & Profile:* issues related to the account, login, personal information, or profile modification.
+- *Match & Reservation:* issues concerning match creation, player search, reservations, cancellations, or game organization.
+- *Scores & Results:* errors in scores, result disputes, or issues related to score validation.
+- *Clubs:* issues concerning clubs, their information, their posts, or their features on Padelink.
+- *Community & Content:* issues related to posts, stories, comments, or inappropriate content.
+- *Technical Issues / Bugs:* app malfunctions, technical problems, display errors, or features not working correctly.
+- *Report a Player:* reporting a player for inappropriate behavior, abuse, fake profile, or non-compliance with community rules.
+- *Other:* any request that does not fit into any of the previous categories.
+
+After selecting a category, the user should be able to freely describe their problem and, if necessary, attach a screenshot or image to help understand their request.
+
+2. Ticket Statuses
+
+We would like to have five different statuses:
+
+- *Open:* a new request has just been sent and is awaiting handling.
+- *In Progress:* the admin team is currently working on the request.
+- *Waiting for User:* the administrator needs additional information from the user.
+- *Resolved:* the problem has been addressed and a solution has been provided.
+- *Closed:* the request is completed and definitively closed.
+
+The user must be able to check the status of their request at any time directly in the app.
+
+3. Admin Response System
+
+We would like administrators to be able to reply directly in the app, through a conversation associated with each ticket.
+
+The desired workflow is as follows:
+
+- The user submits a support request.
+- A ticket is automatically created in the admin dashboard.
+- The administrator can view the request and reply directly from their interface.
+- The user receives the reply in their app.
+- The user can reply in turn if necessary.
+- The entire conversation remains accessible in the ticket history.
+
+We would also like the user to receive a push notification when an administrator replies to their ticket.
+
+An email notification could also be sent as a complement to ensure no reply is missed.
+
+4. Priority and Urgency Management
+
+We prefer that the priority level be assigned automatically based on the selected category and the nature of the problem.
+
+We propose three priority levels:
+
+- *Low:* general request or non-urgent question.
+- *Medium:* problem requiring intervention, but which does not directly block use of the app.
+- *High:* important problems requiring rapid intervention, for example a problem preventing a user from accessing their account or affecting the smooth running of a match.
+
+Administrators must retain the ability to manually change the priority level at any time.
+
+We would also like users to be able to indicate that their request is urgent, but the final decision regarding the priority level will remain in the hands of the administrator.
+
+5. Admin Dashboard Organization
+
+We would like to have a dedicated section for ticket management, allowing the admin team to easily find all requests.
+
+This section should notably allow to:
+
+- Display all tickets in a centralized list.
+- Search for a ticket by username or ticket number.
+- Filter requests by category.
+- Filter requests by status.
+- Filter requests by priority level.
+- Quickly identify new requests.
+- Spot urgent tickets requiring rapid intervention.
+- View the complete history of exchanges with each user.
+- Change the status and priority level of a ticket.
+- Reply directly to users from the dashboard.
+
+6. Customer Service Tracking Indicators
+
+We would also like to have an overview to track support activity with the following indicators:
+
+- Total number of tickets received.
+- Number of open tickets.
+- Number of tickets in progress.
+- Number of tickets waiting for user response.
+- Number of tickets resolved.
+- Number of tickets closed.
+- Number of high-priority tickets requiring rapid intervention.
+- Average first response time.
+- Average resolution time.
+
+These indicators will allow us to track the quality of customer service and identify any recurring problems encountered by users.
+
+7. Additional Cost Estimate
+
+Finally, could you please provide us with an estimate of the additional cost for developing this ticket and complaint system?
+
+
+
+============================================================================================================================================================
+
+part 8:
+my complete overview from frontend
+API: 
+Signup: post/signup
+
+Name -Text
+Date of Birth DD / MM / YYYY
+Gender [Dropdown menu]male, female, others
+Phone Number -char
+Email Enter your email address
+Password 
+Confirm Password 
+
+Login: 
+Email 
+Password 
+
+API: OTP Verification: 
+6 Digit OTP Verification
+
+API: 
+After signup OTP, Profile Setup: post/setup_profile
+Location-Will integrate here map, i want like user will type location and it’ll come and he’ll pick
+Choose Sports(Badminton,Squash,Tennis,Padel) -User must have to choose at least one or he can choose multiple 
+
+Now based on user sports, User has to submit those questions answer
+Section 1: Experience & Frequency
+How long have you been playing?-(Choose One)
+Beginner
+Less than 1 year
+1–2 years
+3–5 years
+More than 5 years
+How often do you play?-(Choose One)
+A few times a year
+1–2 times a month
+Once a week
+2–3 times a week
+More than 3 times a week
+Have you taken lessons or been coached?-(Choose One)
+Yes, regularly
+Yes, a few sessions
+No
+Have you participated in tournaments?-(Choose One)
+Regularly
+Occasionally
+Never
+How would you rate your level?-(Choose One)
+Beginner (Selected)
+Intermediate
+Advanced
+Competitive
+Expert
+Section 2: Skills Assessment
+Can you consistently perform all key shots?-(Choose One)
+Yes
+Sometimes
+No
+Can you vary your shots?-(Choose One)
+Always
+Often
+Sometimes
+Rarely
+How do you rate your movement and T-positioning?-(Choose One)
+Excellent
+Good
+Fair
+Needs improvement
+Can you build rallies?-(Choose One)
+Yes
+Sometimes
+No
+Can you sustain long rallies?-(Choose One)
+Always
+Often
+Sometimes
+Rarely
+Can you play several matches in a row?-(Choose One)
+Yes
+Partially
+No
+Section 3: Goals
+Main goal?-(Choose One)
+Learn
+Play for fun
+Improve
+Compete
+Stay fit
+Then profile setup completed, the user will be moved to home.
+
+
+API: Patch / setup_profile
+Name
+Image
+And all the questions he can edit, location, DOB, instead of just his email 
+
+API: 
+
+Invite Player : Post/ share_link
+An unique automated link will be created for each match creator of his each matches , when the other user find this link on his inbox ,  he can click on it and request will be gone to the match creator all of his created match section
+
+
+API: 
+Create a Match POST/create_match
+Select Sport:
+Badminton 
+Squash
+Tennis
+Padel
+Match type:
+Solo
+Duo
+Minimum Player Level: int
+Player Needed: int
+Date  : DateField
+Time: like 0 to 23:59
+Location-select location from map, it’ll come from frontend I’ll just save
+Visibility:
+Public- if it is public, this match will be visible by all the other player
+Invite only- if the match creator create a invite link of this match and share it with the other player via inbox , they can join
+Court Already Booked:
+Yes
+No 
+Button: Publish Match
+
+
+
+API: 
+Find a match- POST /find_match
+
+It’ll work like a search 
+
+Select Sport:
+Badminton (Selected)
+Squash
+Tennis
+Padel
+Match type:
+Solo (Selected)
+Duo
+Player Level:
+Date:
+Pick Time:
+From
+To
+Location:
+Distance Radius: 
+
+Then he’ll search and he can see all the available public matches by “Available matches GET/ all_matches ”
+
+
+API: 
+Available matches GET/ all_matches 
+
+All the details of all public matches and invited matches will be visible .
+
+
+API: 
+Join a match
+
+When user click on the join button, a join request will be go to the match creator 
+
+
+Note for me: On the app homepage, there is a button named “Join a game”, when user click on it, he’ll see all the available public matches 
+
+
+API: 
+View all of my created matches- match creator can see all of the created matches by him. 
+
+Here it’ll be three categorized: Upcoming, Past , ALL
+
+
+
+GET/ my_matches 
+
+Here he can also see all the users try to join each match, he can accept or decline it. 
+
+He can simply see some relevant details of each player who requested to join each match  before accepting a request. So here other APIS will be created 
+
+API: 
+Patch: my_matches 
+
+Status: cancel
+Upcoming match he can cancel 
+
+
+
+
+API: 
+Nearby  Players : Get /nearby_players
+
+Player Name
+Image
+Level
+How_much_far
+How_much_match
+
+Confused: what is the logic of play again? 
+
+API: 
+
+View a specific match result 
+
+GET /match_score 
+
+Team A:
+Team B:
+
+Set 1 		Team A		 Team B
+1        		   6	 			4
+2		   3				6
+
+Winners wich team
+Which players confirmed this score 
+My_confirmation: confirmed/pending
+
+
+API: 
+
+Patch / match_score 
+
+My_confirmation: confirmed / if not pending
+
+
+API: 
+
+Patch raise_dispute
+Match_id: 
+Set 1 		Team A		 Team B
+1        		   6	 			4
+2		   3				6
+
+Winner Team: 
+Note:
+
+
+API: 
+Create_post 
+
+POST / create_post 
+Text:
+image/Video: 
+
+
+API: 
+View all post , View a specific post 
+
+Poster_name:
+Poster_image:
+How_many_times_ago: min/hours/day/month
+How_many_likes:
+How many comments
+
+API: 
+Like a post 
+Post_id: 
+like/unlike 
+
+
+API: 
+Comment a post: 
+Post_id:
+comment_text:
+
+
+API: 
+View all likes of a post , view all comments of a post, with the user name and image 
+
+API: 
+Create story 
+
+
+API: 
+View all story
+
+
+API: 
+
+Send message to a specific user 
+
+Post send_message
+Text: 
+Image: 
+
+
+API: 
+
+View all messages 
+With the user name and image 
+Status : Open/ Closed 
+Time 
+last_message
+
+
+API: 
+
+View user profile 
+
+
