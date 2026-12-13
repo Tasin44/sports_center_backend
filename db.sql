@@ -366,7 +366,12 @@ CREATE TABLE matches (
   public_id                 CHAR(36) NOT NULL UNIQUE,
   creator_id                BIGINT UNSIGNED NOT NULL,
   sport_id                  TINYINT UNSIGNED NOT NULL,
-  club_id                   INT UNSIGNED NULL,                    -- [5] required when booked; see match_candidate_clubs otherwise
+  club_id                   INT UNSIGNED NULL,                    -- [5] registered club (when booked & in list); see match_candidate_clubs when not_booked
+  custom_club_name          VARCHAR(150) NULL,                    -- "Others" fallback when booked club is not in registered list
+  custom_club_address       VARCHAR(255) NULL,                    -- address/location for "Others" club
+  custom_club_lat           DECIMAL(9,6) NULL,                    -- optional coordinates for distance search on "Others" club
+  custom_club_lng           DECIMAL(9,6) NULL,
+  court_name                VARCHAR(50)  NULL,                    -- optional booked court label/number (e.g. "Court 3")
   match_type                ENUM('solo','duo') NOT NULL,
   total_slots               TINYINT UNSIGNED NOT NULL,            -- solo = 2, duo = 4 (creator included)
   min_level                 DECIMAL(4,2) NULL,                    -- app: within +-1 of creator's own level
@@ -390,7 +395,11 @@ CREATE TABLE matches (
   updated_at                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT chk_slots   CHECK ((match_type='solo' AND total_slots=2) OR (match_type='duo' AND total_slots=4)),
   CONSTRAINT chk_levels  CHECK (min_level IS NULL OR max_level IS NULL OR min_level <= max_level),
-  CONSTRAINT chk_booked_club CHECK (court_booking_status <> 'booked' OR club_id IS NOT NULL),
+  CONSTRAINT chk_booked_club CHECK (
+    court_booking_status <> 'booked'
+    OR club_id IS NOT NULL
+    OR (custom_club_name IS NOT NULL AND custom_club_address IS NOT NULL)
+  ),
   KEY idx_m_feed    (status, visibility, start_at),
   KEY idx_m_sport   (sport_id, status, start_at),
   KEY idx_m_club    (club_id, start_at),

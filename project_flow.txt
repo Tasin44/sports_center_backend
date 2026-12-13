@@ -14,7 +14,7 @@ Swiss ফরম্যাট (DD.MM.YYYY, 24h, CHF, km, Europe/Zurich)।
 ধাপ ২: Auth, Privacy Policy, Profile Setup ও Settings
 Signup / Login / Saved Session / Biometric flag (users, refresh_tokens, user_settings)।
 Mandatory Privacy Policy & Terms acceptance + নতুন ভার্সন এলে পরের লগইনে re-accept ব্লক (policy_documents, user_policy_acceptances)।
-Email OTP Verification (২৪ ঘণ্টা ভ্যালিড, ২ মিনিট রিসেন্ড লিমিট; ভেরিফাই না করলে প্রথম ম্যাচ create/join ব্লক + persistent banner)।
+Email OTP Verification (Signup → ৬-ডিজিট OTP Verify → Login; ২৪ ঘণ্টা ভ্যালিড, ২ মিনিট রিসেন্ড লিমিট)।
 Profile Setup & Edit (user_profiles, user_sports, sport_questions, question_options, user_sport_answers) — ম্যাপ লোকেশন, স্পোর্ট সিলেকশন, প্রশ্নোত্তর থেকে প্রাথমিক লেভেল (Provisional)।
 User Search, Public Profile, Block & Report User (user_blocks, content_reports)।
 
@@ -22,9 +22,17 @@ User Search, Public Profile, Block & Report User (user_blocks, content_reports)�
 ধাপ ৩: Clubs ও Match Lifecycle (Create, Find, Join, Cancel)
 Clubs API + ৩৭টি ক্লাব সিড (নাম/শহর দিয়ে সার্চ, দূরত্ব অনুযায়ী সর্ট, নির্দিষ্ট খেলার ক্লাব ফিল্টার)।
 Create Match (matches, match_candidate_clubs):
-Solo/Duo প্লেয়ার ক্যাপ (Solo max 1, Duo max 3), লেভেল রেঞ্জ ক্যাপ।
-Court booked (নির্দিষ্ট ১টি ক্লাব) vs Not booked (একাধিক ক্লাব সিলেক্ট + ক্রিয়েটর responsible person)।
-Find / All Matches & Nearby Players (ফিল্টার: sport, type, level, date, time, club, distance radius)।
+- Solo/Duo প্লেয়ার ক্যাপ (Solo max 1, Duo max 3), লেভেল রেঞ্জ (নিজ লেভেলের ±1-এর মধ্যে সর্বোচ্চ ২টি ধারাবাহিক লেভেল)।
+- Court Already Booked বাধ্যতামূলক (কোনো ডিফল্ট থাকবে না):
+  * Yes (Booked): রেজিস্টার্ড ক্লাব ড্রপডাউন (নাম + ঠিকানা/শহর) + অপশনাল court_name (যেমন "Court 3"); তালিকায় ক্লাব না থাকলে "Others" অপশন (custom_club_name + custom_club_address ও অপশনাল lat/lng)।
+  * No (Not Booked): একাধিক preferred club সিলেক্ট (match_candidate_clubs) + ক্রিয়েটর হবে booking responsible person (ম্যাচের ৪৮ ঘণ্টা আগে রিমাইন্ডার)।
+Find / All Matches & Match Detail:
+- Find Match ফিল্টার: sport, type, level, date, time, Location + Distance Radius এবং Select Club(s) মাল্টি-সিলেক্ট ফিল্টার (ক্লাবের নাম + ঠিকানা/শহর সহ)।
+- Available Matches কার্ড ও Match Detail রেসপন্স:
+  * প্রতিটি কার্ডে স্ট্যাটাস ব্যাজ: Court Booked (🟢) বা Not Booked (🟠), এবং সময় 24h সুইস ফরম্যাটে।
+  * Booked হলে: ক্লাবের নাম, ঠিকানা ও (থাকলে) court_name — যেমন: Urban Padel Lausanne (Court 3) · Lausanne, Vaud (অথবা "Others" হলে custom নাম ও ঠিকানা)।
+  * Not Booked হলে: কার্ডে preferred club সংখ্যা + শহর (যেমন: 2 preferred clubs · Lausanne) এবং Match Detail-এ সব preferred ক্লাবের নাম, ঠিকানা ও Booking responsible: [Creator Name]।
+- Nearby Players API (দূরত্ব, লেভেল, ম্যাচ সংখ্যা)।
 Join Request (Accept/Decline), Invite Link, Direct Invite, Waitlist।
 Cancellation & Republication:
 ক্যান্সেল করলে নোটিফিকেশন → Waitlist থাকলে প্রথম জনকে অফার → নাহলে One-tap Republish (৩ ঘণ্টার কম হলে Urgent replacement needed)।
