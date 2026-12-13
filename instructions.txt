@@ -1,0 +1,144 @@
+================================================================================
+PADELINK / ACEARENA — BACKEND ARCHITECTURE & ENGINEERING INSTRUCTIONS
+Project: aamyproject (Django + Django REST Framework)
+Database: MySQL 8.0 (with SQLite fallback for local dev/tests via env config)
+Roles: admin, player (server-side protected)
+================================================================================
+
+1. LAYERED ARCHITECTURE (Separation of Concerns)
+------------------------------------------------
+Every app MUST follow a strict 4-layer architecture:
+
+  View / API Layer (views.py + serializers.py)
+        ↓  (Only HTTP parsing, input validation via Serializer, status codes, DI wiring)
+  Service Layer (services.py)
+        ↓  (All business logic, transaction boundaries, domain rules, raising domain exceptions)
+  Repository Layer (repositories.py)
+        ↓  (All ORM / DB queries, select_related / prefetch_related, zero business logic)
+  Model / DB Layer (models.py)
+        ↓  (Schema, constraints, indexes, minimal data integrity rules)
+
+Rules:
+- NEVER put business logic or raw DB queries inside views or serializers.
+- NEVER import HTTP/DRF Request/Response objects inside services or repositories.
+- Keep views thin: validate serializer -> call service -> return formatted response.
+
+2. SOLID PRINCIPLES
+-------------------
+- SRP (Single Responsibility):
+  One class = one reason to change.
+  Separate AuthService, OtpService, PasswordResetService, PolicyService, EmailNotificationService, etc.
+- OCP (Open/Closed):
+  Add new behaviors (e.g., new notification channels, new level scoring strategies, new sport rules)
+  by implementing an interface/Protocol, not by modifying existing core logic.
+- LSP (Liskov Substitution):
+  Any implementation of a Repository or Notifier Protocol must be drop-in replaceable
+  (e.g., ConsoleEmailSender vs SmtpEmailSender, DjangoUserRepository vs InMemoryUserRepository in tests).
+- ISP (Interface Segregation):
+  Keep Protocols small and focused (e.g., UserReaderProtocol, OtpStoreProtocol, EmailSenderProtocol)
+  rather than one giant god-interface.
+- DIP (Dependency Inversion) & Dependency Injection (DI):
+  Services depend on typing.Protocol abstractions (interfaces.py), NOT concrete classes.
+  Dependencies are injected via __init__ with sensible defaults/factory helpers for views,
+  making unit testing effortless.
+
+3. OOP, REUSABILITY & CLEAN CODE
+--------------------------------
+- Composition over Inheritance:
+  Compose behavior (e.g., services compose repositories, token issuers, email senders, scoring strategies)
+  instead of deep class inheritance hierarchies.
+- DRY (Don't Repeat Yourself):
+  Shared base responses, domain exceptions, i18n translator, pagination, permissions,
+  and generic repository helpers live in `core/`.
+- KISS (Keep It Simple):
+  Write clear, readable, direct Python. Avoid unnecessary cleverness or boilerplate.
+- YAGNI (You Aren't Gonna Need It):
+  Build only what the current scope requires. Do not add speculative abstractions or unused tables/endpoints.
+- Generics & Polymorphism:
+  Use Python `Generic[T]` for reusable base repository patterns (`BaseRepository[ModelT]`)
+  and Protocol polymorphism for pluggable strategies (e.g., email senders, rating/level calculators).
+- Fail Fast & Defensive Programming:
+  Validate inputs at the boundary (serializers) and assert domain invariants early in services
+  before mutating state.
+
+4. DATA INTEGRITY, TRANSACTIONS & PERFORMANCE
+---------------------------------------------
+- Transaction Management:
+  Wrap multi-step writes in `with transaction.atomic():` inside the Service layer.
+- Concurrency / Locking:
+  Use `select_for_update()` where concurrent mutations can race (OTP consumption, slot booking, rating updates).
+- Idempotency:
+  Design critical mutations (policy acceptance, rating application, OTP consumption) so retries cannot corrupt state.
+- Performance:
+  Avoid N+1 queries using `select_related` and `prefetch_related` in repositories.
+  Add DB indexes matching query filter/sort patterns.
+  Use pagination for all list endpoints.
+
+5. SECURITY BY DEFAULT
+----------------------
+- Passwords hashed with Django's PBKDF2/Argon2 password hashers.
+- 6-digit OTPs are NEVER stored in plain text — always stored as cryptographic hashes (`make_password` / SHA-256 + salt or HMAC).
+- OTP rules: 24h expiry, max resend once per 2 minutes, max failed attempts cap (e.g. 5), single-use (`consumed_at`).
+- JWT Authentication (SimpleJWT) with Refresh Token rotation & blacklisting/revocation tracking (`RefreshTokenRecord`).
+- Role-based authorization (`IsAdminRole`, `IsPlayerRole`) enforced strictly server-side.
+- Rate limiting (DRF throttling) on sensitive auth endpoints (signup, login, OTP verify/resend, forgot/reset password).
+- Never leak whether an email exists on forgot-password responses (prevent account enumeration).
+- Soft-delete / anonymization for account deletion (`status='deleted'`, `deleted_at`).
+
+6. INTERNATIONALIZATION (i18n) & SWISS FORMATS
+----------------------------------------------
+- Supported languages: fr (default), en (fallback), es, de, it, ar.
+- No hardcoded user-facing strings in business logic: return i18n message keys + translated messages
+  resolved from the user's `language` field or `Accept-Language` header.
+- All DB datetimes stored in UTC (`USE_TZ = True`, `TIME_ZONE = 'UTC'`).
+- Swiss display conventions: 24h clock, DD.MM.YYYY, Monday week start, CHF, km, Europe/Zurich.
+
+7. OBSERVABILITY & ERROR HANDLING
+---------------------------------
+- Structured logging via Python `logging` in services (auth events, OTP attempts, password resets, profile updates).
+- Custom DRF exception handler (`core.exceptions.custom_exception_handler`) converting all DomainException
+  subclasses into consistent JSON envelopes:
+  {
+    "success": false,
+    "error": {
+      "code": "ERROR_CODE",
+      "message": "Translated message",
+      "details": {}
+    }
+  }
+- Consistent success response envelope:
+  {
+    "success": true,
+    "message": "Translated message",
+    "data": { ... }
+  }
+
+8. PROJECT STRUCTURE
+--------------------
+aamyproject/
+├── manage.py
+├── requirements.txt
+├── .env.example
+├── aamyproject/           # Django settings, urls, wsgi, asgi
+├── core/                  # Shared DRY utilities: exceptions, i18n, responses, permissions, base_repository, throttling
+├── authapp/               # Signup, OTP verification, Login, Refresh/Logout, Forgot/Reset Password, Policy Acceptance
+│   ├── models.py
+│   ├── interfaces.py      # Protocols (DIP)
+│   ├── repositories.py    # DB access only
+│   ├── services.py        # Business logic (SRP, DI, transactions)
+│   ├── serializers.py     # Input/output validation
+│   ├── views.py           # Thin DRF views
+│   ├── urls.py
+│   ├── admin.py
+│   └── tests.py
+└── profileapp/            # Profile Setup/Edit, Sports & Questionnaire, Initial Level Calculator, Settings, Search, Block
+    ├── models.py
+    ├── interfaces.py
+    ├── repositories.py
+    ├── services.py
+    ├── serializers.py
+    ├── views.py
+    ├── urls.py
+    ├── admin.py
+    └── tests.py
+================================================================================
