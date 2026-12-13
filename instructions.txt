@@ -96,21 +96,23 @@ Rules:
 7. OBSERVABILITY & ERROR HANDLING
 ---------------------------------
 - Structured logging via Python `logging` in services (auth events, OTP attempts, password resets, profile updates).
-- Custom DRF exception handler (`core.exceptions.custom_exception_handler`) converting all DomainException
-  subclasses into consistent JSON envelopes:
-  {
-    "success": false,
-    "error": {
-      "code": "ERROR_CODE",
-      "message": "Translated message",
-      "details": {}
-    }
-  }
-- Consistent success response envelope:
+- Custom DRF exception handler (`core.exceptions.custom_exception_handler`) and `StandardResponseMixin`
+  (`core.responses`) return a consistent JSON envelope across every app:
+  Success:
   {
     "success": true,
+    "statusCode": 200,
     "message": "Translated message",
-    "data": { ... }
+    "data": { ... },
+    "timestamp": "ISO-8601 UTC"
+  }
+  Error:
+  {
+    "success": false,
+    "statusCode": 400,
+    "message": "Translated message",
+    "data": { ... } | null,
+    "timestamp": "ISO-8601 UTC"
   }
 
 8. PROJECT STRUCTURE

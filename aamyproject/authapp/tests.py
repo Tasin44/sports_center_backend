@@ -81,7 +81,9 @@ class AuthFlowTests(APITestCase):
         payload["accept_privacy_policy"] = False
         res = self.client.post(reverse("authapp:signup"), payload, format="json")
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(res.data["error"]["code"], "POLICY_ACCEPTANCE_REQUIRED")
+        self.assertFalse(res.data["success"])
+        self.assertEqual(res.data["statusCode"], 400)
+        self.assertIn("timestamp", res.data)
 
     def test_full_signup_otp_login_logout_flow(self):
         # 1. Signup
@@ -102,7 +104,9 @@ class AuthFlowTests(APITestCase):
             format="json",
         )
         self.assertEqual(login_res.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(login_res.data["error"]["code"], "EMAIL_NOT_VERIFIED")
+        self.assertFalse(login_res.data["success"])
+        self.assertEqual(login_res.data["statusCode"], 403)
+        self.assertIn("timestamp", login_res.data)
 
         # 3. Wrong OTP fails and increments attempts
         bad_otp = self.client.post(

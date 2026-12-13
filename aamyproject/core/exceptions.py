@@ -9,6 +9,9 @@ from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 
 from core.i18n import resolve_language, translate
+from core.responses import StandardResponseMixin
+
+_responder = StandardResponseMixin()
 
 
 class DomainException(Exception):
@@ -75,32 +78,20 @@ def custom_exception_handler(exc: Exception, context: dict[str, Any]) -> Respons
     language = resolve_language(request=request, user=user)
 
     if isinstance(exc, DomainException):
-        return Response(
-            {
-                "success": False,
-                "error": {
-                    "code": exc.code,
-                    "message_key": exc.message_key,
-                    "message": translate(exc.message_key, language=language, params=exc.params),
-                    "details": exc.details,
-                },
-            },
-            status=exc.status_code,
+        translated = translate(exc.message_key, language=language, params=exc.params)
+        return _responder.error_response(
+            message=translated,
+            status_code=exc.status_code,
+            data=exc.details or None,
         )
 
     response = drf_exception_handler(exc, context)
     if response is not None:
-        return Response(
-            {
-                "success": False,
-                "error": {
-                    "code": "REQUEST_ERROR",
-                    "message_key": "common.validation_error",
-                    "message": translate("common.validation_error", language=language),
-                    "details": response.data,
-                },
-            },
-            status=response.status_code,
+        translated = translate("common.validation_error", language=language)
+        return _responder.error_response(
+            message=translated,
+            status_code=response.status_code,
+            data=response.data,
         )
 
     return None
