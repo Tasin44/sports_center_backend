@@ -3,6 +3,9 @@ authapp models aligned with db.sql (users, email_otps, policy_documents,
 policy_document_translations, user_policy_acceptances, device_tokens).
 """
 
+
+
+
 import uuid
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
@@ -33,6 +36,9 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email: str, password: str | None = None, **extra_fields):
+        '''
+        create_superuser-এ যদি কল করার সময় is_staff, is_superuser, role="admin" না দেওয়া হয়, তাহলে ডিফল্টভাবে এগুলো সেট করে দেয়। আর আগে থেকে দেওয়া থাকলে সেটাকে ওভাররাইট করে না।
+        '''
         extra_fields.setdefault("role", User.Role.ADMIN)
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
@@ -57,12 +63,15 @@ class User(AbstractBaseUser, PermissionsMixin):
         DELETED = "deleted", "Deleted"
 
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    '''
+    ডেটাবেসের ভেতরে জয়েন/কাজের জন্য id (1, 2, 3...) ব্যবহার হয়, কিন্তু API-তে বাইরে id=5 দেখালে হ্যাকাররা সহজেই আন্দাজ করতে পারে কয়জন ইউজার আছে। তাই API-তে দেখানোর জন্য নিরাপদ, ইউনিক র‍্যান্ডম UUID (public_id) রাখা হয়েছে এবং editable=False মানে এটা কেউ বদলাতে পারবে না।
+    '''
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.PLAYER)
     username = models.CharField(max_length=30, unique=True, null=True, blank=True)
     full_name = models.CharField(max_length=100)
     email = models.EmailField(max_length=255, unique=True)
-    phone = models.CharField(max_length=30, null=True, blank=True)
-    phone_verified_at = models.DateTimeField(null=True, blank=True)
+    # phone = models.CharField(max_length=30, null=True, blank=True)
+    # phone_verified_at = models.DateTimeField(null=True, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, null=True, blank=True)
     profile_image_url = models.URLField(max_length=500, null=True, blank=True)
@@ -76,7 +85,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     updated_at = models.DateTimeField(auto_now=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
-    objects = UserManager()
+    objects = UserManager()#এটা User মডেলের সাথে আমাদের কাস্টম UserManager-কে যুক্ত করে। এর ফলেই আমরা User.objects.create_user(...) কল করতে পারি।
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["full_name"]
@@ -104,9 +113,19 @@ class EmailOTP(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_otps")
     purpose = models.CharField(max_length=25, choices=Purpose.choices)
     code_hash = models.CharField(max_length=255)
+    '''
+    code_hash (এটা এভাবে সেভ করার দরকার কী?):
+
+    OTP হলো ৬ ডিজিটের পাসওয়ার্ডের মতোই। কোনো কারণে ডেটাবেস লিক হয়ে গেলে হ্যাকার যেন সরাসরি আসল OTP দেখে অন্যের অ্যাকাউন্ট ভেরিফাই বা পাসওয়ার্ড রিসেট করতে না পারে, তাই make_password(raw_code) দিয়ে হ্যাশ করে code_hash হিসেবে সেভ করা হয় (পাসওয়ার্ডের মতোই)। ভেরিফাই করার সময় check_password() দিয়ে মেলানো হয়।
+    '''
     expires_at = models.DateTimeField()
     attempts = models.PositiveSmallIntegerField(default=0)
     consumed_at = models.DateTimeField(null=True, blank=True)
+    '''
+    consumed_at (এটার কী দরকার?):
+
+    একটা OTP যেন একবারই ব্যবহার (single-use) করা যায়। ইউজার OTP ভেরিফাই করে ফেললে, মেয়াদ শেষ হলে, ৫ বার ভুল দিলে, বা নতুন OTP রিকোয়েস্ট করলে consumed_at-এ বর্তমান সময় বসিয়ে দেওয়া হয়। consumed_at খালি (None) থাকলে বোঝা যায় OTP-টা এখনো অ্যাক্টিভ; সময় বসানো থাকলে সেটা আর ব্যবহার করা যাবে না।
+    '''
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -135,6 +154,13 @@ class PolicyDocument(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["doc_type", "version"], name="uq_policy_doc_version"),
         ]
+        '''
+        constraints (UniqueConstraint):
+        -এটা ডেটাবেস লেভেলে ডুপ্লিকেট ডেটা ঢোকা আটকায়। যেমন:
+        -PolicyDocument-এ ["doc_type", "version"] ইউনিক → একই privacy_policy-র v1.0 দুইবার তৈরি করা যাবে না।
+        -PolicyDocumentTranslation-এ ["document", "language"] ইউনিক → একই ডকুমেন্টের ফ্রেঞ্চ ট্রান্সলেশন দুইবার থাকবে না।
+        -UserPolicyAcceptance-এ ["user", "policy_document"] ইউনিক → একজন ইউজার একই পলিসি ভার্সন দুইবার অ্যাক্সেপ্টের রো বানাতে পারবে না।
+        '''
         indexes = [
             models.Index(fields=["doc_type", "is_current"], name="idx_policy_current"),
         ]

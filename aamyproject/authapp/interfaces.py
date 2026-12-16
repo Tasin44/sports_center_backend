@@ -3,6 +3,38 @@ authapp Protocols / Interfaces (DIP + ISP).
 Services depend only on these small, focused abstractions.
 """
 
+
+'''
+repositories.py, interfaces.py, services.py — এই ৩টা ফাইল কেন দরকার?
+
+তোমার instructions.txt অনুযায়ী প্রজেক্টটা Layered Architecture + SOLID ফলো করছে। সহজ ভাষায় প্রতিটার কাজ হলো:
+
+
+------repositories.py (শুধু ডেটাবেস কোয়েরি):
+  
+এখানে কোনো বিজনেস লজিক নেই, শুধু Django ORM-এর কোয়েরি (filter, get, create, select_for_update)।
+
+কেন দরকার? সব DB কোয়েরি এক জায়গায় থাকলে পরে কোয়েরি অপ্টিমাইজ করা (prefetch_related ইত্যাদি) বা ডেটাবেস চেঞ্জ করা খুব সহজ হয়।
+
+
+------interfaces.py (চুক্তি / Contract - Protocol):
+
+এখানে শুধু মেথডের নাম আর প্যারামিটার লেখা আছে, ভেতরে কোনো কোড নেই (যেমন: UserRepositoryProtocol, OtpRepositoryProtocol)।
+
+কেন দরকার? services.py সরাসরি DjangoUserRepository-এর ওপর নির্ভর না করে এই ইন্টারফেসের ওপর নির্ভর করে (Dependency Inversion)। এর বড় সুবিধা হলো ইউনিট টেস্ট করার সময় আসল ডেটাবেস বা আসল ইমেইল ছাড়াই নকল (Fake/Mock) রিপোজিটরি ঢুকিয়ে দ্রুত টেস্ট করা যায়।
+
+
+----services.py (আসল বিজনেস লজিক):
+  
+সাইনআপ, লগইন, OTP জেনারেট/ভেরিফাই, ২ মিনিট কুলডাউন চেক, ৫ বার ভুল অ্যাটেম্পট চেক, পাসওয়ার্ড রিসেট, transaction.atomic()—সব আসল নিয়মকানুন এখানে লেখা।
+  
+কেন দরকার? views.py যাতে একদম হালকা ও পরিষ্কার থাকে। views.py শুধু HTTP রিকোয়েস্ট নেয় → Serializer দিয়ে ভ্যালিডেট করে → services.py কল করে → রেসপন্স পাঠায়।
+
+  
+এক লাইনে পুরো ফ্লো:
+views.py (HTTP নেয়) → services.py (বিজনেস লজিক চালায়, interfaces.py মেনে) → repositories.py (DB কোয়েরি করে) → models.py (ডেটাবেস টেবিল)।
+'''
+
 from datetime import datetime
 from typing import Protocol, Sequence
 
