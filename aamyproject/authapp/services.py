@@ -255,7 +255,7 @@ class AuthService:
         accept_privacy_policy: bool = False,
         accept_terms_of_service: bool = False,
         ip_address: str | None = None,
-    ) -> User:
+    ) -> tuple[User, str]:
         # Fail Fast validations
         if not (accept_privacy_policy and accept_terms_of_service):
             raise ValidationDomainError(
@@ -294,13 +294,13 @@ class AuthService:
             )
 
         # Send 6-digit verification OTP after user creation
-        self.otp_service.issue_and_send(
+        raw_otp = self.otp_service.issue_and_send(
             user=user,
             purpose=EmailOTP.Purpose.EMAIL_VERIFICATION,
             enforce_cooldown=False,
         )
         logger.info("User signed up user_id=%s", user.id)
-        return user
+        return user, raw_otp
 
     def verify_email_otp(self, *, email: str, otp_code: str) -> User:
         user = self.user_repo.get_by_email(email)

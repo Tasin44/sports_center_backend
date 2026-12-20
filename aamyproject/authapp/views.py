@@ -3,6 +3,7 @@ authapp Thin Views (Presentation Layer ONLY).
 Each view validates input via Serializer, delegates to a Service, and returns success_response.
 """
 
+from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
@@ -50,7 +51,7 @@ class SignupView(APIView):
         data = serializer.validated_data
 
         service = build_auth_service()
-        user = service.signup(
+        user, otp_code = service.signup(
             full_name=data["full_name"],
             email=data["email"],
             password=data["password"],
@@ -63,8 +64,11 @@ class SignupView(APIView):
             accept_terms_of_service=data["accept_terms_of_service"],
             ip_address=_extract_client_ip(request),
         )
+        response_data = {"user": UserSummarySerializer(user).data}
+        if settings.DEBUG:
+            response_data["otp"] = otp_code
         return success_response(
-            data={"user": UserSummarySerializer(user).data},
+            data=response_data,
             message_key="auth.signup.success",
             request=request,
             language=user.language,
