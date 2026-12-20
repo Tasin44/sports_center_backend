@@ -61,7 +61,7 @@ class ProfileSetupSerializer(serializers.Serializer):
 class ProfileUpdateSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=100, required=False)
     username = serializers.CharField(max_length=30, required=False, allow_blank=False)
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True, allow_null=True)
+    # phone = serializers.CharField(max_length=30, required=False, allow_blank=True, allow_null=True)
     date_of_birth = serializers.DateField(required=False, allow_null=True)
     gender = serializers.ChoiceField(choices=User.Gender.choices, required=False, allow_null=True)
     profile_image_url = serializers.URLField(max_length=500, required=False, allow_blank=True, allow_null=True)

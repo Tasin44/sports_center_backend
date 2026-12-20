@@ -1,0 +1,832 @@
+{
+  "project": "Padelink / AceArena Backend (aamyproject)",
+  "version": "v1",
+  "base_url": "http://127.0.0.1:8000",
+  "common_headers": {
+    "Content-Type": "application/json",
+    "Accept-Language": "fr (supported: fr, en, es, de, it, ar; fallback: en)",
+    "Authorization": "Bearer <access_token> (required where auth_required is true)"
+  },
+  "standard_response_format": {
+    "success_envelope": {
+      "success": true,
+      "statusCode": 200,
+      "message": "Human-readable translated message",
+      "data": {},
+      "timestamp": "2026-12-20T04:18:00.000000+00:00"
+    },
+    "error_envelope": {
+      "success": false,
+      "statusCode": 400,
+      "message": "Human-readable translated error message",
+      "data": null,
+      "timestamp": "2026-12-20T04:18:00.000000+00:00"
+    }
+  },
+  "modules": {
+    "authapp": [
+      {
+        "name": "Signup",
+        "method": "POST",
+        "url": "/api/v1/auth/signup/",
+        "auth_required": false,
+        "notes": "Creates a player account, records current Privacy Policy & Terms acceptance, and sends a 6-digit OTP to email. User must verify OTP before login.",
+        "request_body": {
+          "full_name": "Alex Federer",
+          "date_of_birth": "1995-05-15",
+          "gender": "male",
+          "phone": "+41791234567",
+          "username": "alexf",
+          "email": "alex@example.com",
+          "password": "StrongPassword123!",
+          "confirm_password": "StrongPassword123!",
+          "language": "fr",
+          "accept_privacy_policy": true,
+          "accept_terms_of_service": true
+        },
+        "success_response": {
+          "status_code": 201,
+          "body": {
+            "success": true,
+            "statusCode": 201,
+            "message": "Account created. Please verify your email with the 6-digit OTP sent to your inbox.",
+            "data": {
+              "user": {
+                "public_id": "550e8400-e29b-41d4-a716-446655440000",
+                "role": "player",
+                "username": "alexf",
+                "full_name": "Alex Federer",
+                "email": "alex@example.com",
+                "phone": "+41791234567",
+                "date_of_birth": "1995-05-15",
+                "gender": "male",
+                "profile_image_url": null,
+                "language": "fr",
+                "is_email_verified": false,
+                "status": "active"
+              }
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        },
+        "error_responses": [
+          {
+            "status_code": 400,
+            "case": "Policy not accepted or password mismatch",
+            "body": {
+              "success": false,
+              "statusCode": 400,
+              "message": "You must accept the Privacy Policy and Terms of Service.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          },
+          {
+            "status_code": 409,
+            "case": "Email or username already exists",
+            "body": {
+              "success": false,
+              "statusCode": 409,
+              "message": "An account with this email already exists.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Verify Email OTP",
+        "method": "POST",
+        "url": "/api/v1/auth/verify-otp/",
+        "auth_required": false,
+        "notes": "Verifies the 6-digit OTP sent during signup (valid 24h, max 5 failed attempts).",
+        "request_body": {
+          "email": "alex@example.com",
+          "otp": "123456"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Email verified successfully. You can now log in.",
+            "data": {
+              "user": {
+                "public_id": "550e8400-e29b-41d4-a716-446655440000",
+                "role": "player",
+                "username": "alexf",
+                "full_name": "Alex Federer",
+                "email": "alex@example.com",
+                "phone": "+41791234567",
+                "date_of_birth": "1995-05-15",
+                "gender": "male",
+                "profile_image_url": null,
+                "language": "fr",
+                "is_email_verified": true,
+                "status": "active"
+              }
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        },
+        "error_responses": [
+          {
+            "status_code": 400,
+            "case": "Invalid, expired, or max attempts exceeded",
+            "body": {
+              "success": false,
+              "statusCode": 400,
+              "message": "Invalid verification code.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Resend Email Verification OTP",
+        "method": "POST",
+        "url": "/api/v1/auth/resend-otp/",
+        "auth_required": false,
+        "notes": "Resends a new 6-digit verification OTP. Rate-limited to once every 2 minutes.",
+        "request_body": {
+          "email": "alex@example.com"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "A new verification code has been sent to your email.",
+            "data": {},
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        },
+        "error_responses": [
+          {
+            "status_code": 429,
+            "case": "Requested again within 2-minute cooldown",
+            "body": {
+              "success": false,
+              "statusCode": 429,
+              "message": "Please wait before requesting another verification code.: retry_after_seconds :: 95",
+              "data": {
+                "retry_after_seconds": 95
+              },
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Login",
+        "method": "POST",
+        "url": "/api/v1/auth/login/",
+        "auth_required": false,
+        "notes": "Requires verified email. If requires_policy_acceptance is true, frontend must block app access until user accepts pending_policies via /api/v1/auth/policies/accept/.",
+        "request_body": {
+          "email": "alex@example.com",
+          "password": "StrongPassword123!"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Logged in successfully.",
+            "data": {
+              "user": {
+                "public_id": "550e8400-e29b-41d4-a716-446655440000",
+                "role": "player",
+                "username": "alexf",
+                "full_name": "Alex Federer",
+                "email": "alex@example.com",
+                "phone": "+41791234567",
+                "date_of_birth": "1995-05-15",
+                "gender": "male",
+                "profile_image_url": null,
+                "language": "fr",
+                "is_email_verified": true,
+                "status": "active"
+              },
+              "tokens": {
+                "access": "<jwt_access_token>",
+                "refresh": "<jwt_refresh_token>"
+              },
+              "requires_policy_acceptance": false,
+              "pending_policies": []
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        },
+        "error_responses": [
+          {
+            "status_code": 401,
+            "case": "Invalid credentials",
+            "body": {
+              "success": false,
+              "statusCode": 401,
+              "message": "Invalid email or password.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          },
+          {
+            "status_code": 403,
+            "case": "Email not verified or account suspended",
+            "body": {
+              "success": false,
+              "statusCode": 403,
+              "message": "Please verify your email address before logging in.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Refresh JWT Token",
+        "method": "POST",
+        "url": "/api/v1/auth/token/refresh/",
+        "auth_required": false,
+        "notes": "Rotates refresh token and returns a new access + refresh token pair.",
+        "request_body": {
+          "refresh": "<jwt_refresh_token>"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Token refreshed successfully.",
+            "data": {
+              "access": "<new_jwt_access_token>",
+              "refresh": "<new_jwt_refresh_token>"
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        },
+        "error_responses": [
+          {
+            "status_code": 401,
+            "case": "Invalid or expired refresh token",
+            "body": {
+              "success": false,
+              "statusCode": 401,
+              "message": "Invalid or expired refresh token.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Logout",
+        "method": "POST",
+        "url": "/api/v1/auth/logout/",
+        "auth_required": true,
+        "notes": "Blacklists the provided refresh token.",
+        "request_body": {
+          "refresh": "<jwt_refresh_token>"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Logged out successfully.",
+            "data": {},
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Forgot Password",
+        "method": "POST",
+        "url": "/api/v1/auth/forgot-password/",
+        "auth_required": false,
+        "notes": "Sends a 6-digit password reset OTP if the email exists (always returns 200 to prevent account enumeration).",
+        "request_body": {
+          "email": "alex@example.com"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "If an account exists with this email, a reset code has been sent.",
+            "data": {},
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Reset Password",
+        "method": "POST",
+        "url": "/api/v1/auth/reset-password/",
+        "auth_required": false,
+        "notes": "Verifies the 6-digit password reset OTP and sets the new password.",
+        "request_body": {
+          "email": "alex@example.com",
+          "otp": "654321",
+          "new_password": "NewStrongPassword456!",
+          "confirm_password": "NewStrongPassword456!"
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Password reset successfully. Please log in with your new password.",
+            "data": {},
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        },
+        "error_responses": [
+          {
+            "status_code": 400,
+            "case": "Invalid/expired OTP or password mismatch",
+            "body": {
+              "success": false,
+              "statusCode": 400,
+              "message": "Invalid verification code.",
+              "data": null,
+              "timestamp": "2026-12-20T04:18:00.000000+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Get Current Policies",
+        "method": "GET",
+        "url": "/api/v1/auth/policies/current/",
+        "auth_required": false,
+        "notes": "Returns active Privacy Policy and Terms of Service in the requested/user language (used before signup checkbox).",
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "policies": [
+                {
+                  "id": 1,
+                  "doc_type": "privacy_policy",
+                  "version": "1.0",
+                  "published_at": "2026-12-13T11:14:00Z",
+                  "content_url": null,
+                  "content_body": "Politique de confidentialité Padelink v1.0 (brouillon)."
+                },
+                {
+                  "id": 2,
+                  "doc_type": "terms_of_service",
+                  "version": "1.0",
+                  "published_at": "2026-12-13T11:14:00Z",
+                  "content_url": null,
+                  "content_body": "Conditions d'utilisation Padelink v1.0 (brouillon)."
+                }
+              ]
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Accept Updated Policies",
+        "method": "POST",
+        "url": "/api/v1/auth/policies/accept/",
+        "auth_required": true,
+        "notes": "Records user consent for newly published policy version(s) when login returns requires_policy_acceptance=true.",
+        "request_body": {
+          "policy_document_ids": [3, 4]
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Policy accepted successfully.",
+            "data": {
+              "accepted_policy_ids": [3, 4]
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      }
+    ],
+    "profileapp": [
+      {
+        "name": "List Sports & Onboarding Questionnaire",
+        "method": "GET",
+        "url": "/api/v1/profile/sports/",
+        "auth_required": true,
+        "notes": "Returns all 4 active sports with their 12 onboarding questions and selectable options (i18n keys).",
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "sports": [
+                {
+                  "id": 1,
+                  "code": "padel",
+                  "name": "Padel",
+                  "allows_solo": false,
+                  "allows_duo": true,
+                  "scoring_unit": "games",
+                  "questions": [
+                    {
+                      "id": 1,
+                      "section": "experience",
+                      "code": "years_playing",
+                      "text_key": "q.years_playing",
+                      "display_order": 1,
+                      "options": [
+                        {
+                          "id": 1,
+                          "text_key": "opt.years.beginner",
+                          "display_order": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Profile Setup",
+        "method": "POST",
+        "url": "/api/v1/profile/setup/",
+        "auth_required": true,
+        "notes": "Completes onboarding: saves map location, selected sports (>=1), questionnaire answers, and computes initial provisional level per sport.",
+        "request_body": {
+          "location_label": "Lausanne, Vaud",
+          "map_place_id": "ChIJ5aeJzT4ujEcRXu7n0b8f0AA",
+          "latitude": "46.519653",
+          "longitude": "6.632273",
+          "main_goal": "improve",
+          "sport_codes": ["padel", "tennis"],
+          "answers": [
+            {
+              "question_id": 1,
+              "option_id": 4
+            },
+            {
+              "question_id": 5,
+              "option_id": 18
+            }
+          ]
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile setup completed successfully.",
+            "data": {
+              "user": {
+                "public_id": "550e8400-e29b-41d4-a716-446655440000",
+                "role": "player",
+                "username": "alexf",
+                "full_name": "Alex Federer",
+                "email": "alex@example.com",
+                "phone": "+41791234567",
+                "date_of_birth": "1995-05-15",
+                "gender": "male",
+                "profile_image_url": null,
+                "language": "fr",
+                "is_email_verified": true,
+                "status": "active"
+              },
+              "profile": {
+                "location_label": "Lausanne, Vaud",
+                "map_place_id": "ChIJ5aeJzT4ujEcRXu7n0b8f0AA",
+                "latitude": "46.519653",
+                "longitude": "6.632273",
+                "main_goal": "improve",
+                "reliability_percent": null,
+                "reliability_counted_matches": 0,
+                "is_new_player": true,
+                "reliability_color": "neutral",
+                "profile_completed_at": "2026-12-20T04:18:00Z"
+              },
+              "sports": [
+                {
+                  "sport_code": "padel",
+                  "sport_name": "Padel",
+                  "level": "5.000000",
+                  "display_level": "5.00",
+                  "initial_level": "5.000000",
+                  "rated_matches_count": 0,
+                  "wins_count": 0,
+                  "losses_count": 0,
+                  "is_provisional": true
+                }
+              ],
+              "settings": {
+                "language": "fr",
+                "auto_level_post_enabled": true,
+                "biometric_enabled": false,
+                "share_location": true,
+                "notify_push": true,
+                "notify_email": true,
+                "notify_nearby_games": true,
+                "notify_chat": true,
+                "search_radius_km": 20
+              }
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Get My Profile",
+        "method": "GET",
+        "url": "/api/v1/profile/me/",
+        "auth_required": true,
+        "notes": "Returns full profile bundle (user, profile, sports, settings). Auto-populates registration data (name, email, etc.).",
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "user": {},
+              "profile": {},
+              "sports": [],
+              "settings": {}
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Update My Profile",
+        "method": "PATCH",
+        "url": "/api/v1/profile/me/",
+        "auth_required": true,
+        "notes": "Partial update of profile, user info, sports, and questionnaire answers. Email is immutable and ignored if sent.",
+        "request_body": {
+          "full_name": "Alex Federer",
+          "username": "alex_padel",
+          "phone": "+41791234567",
+          "date_of_birth": "1995-05-15",
+          "gender": "male",
+          "profile_image_url": "https://cdn.padelink.ch/avatars/alex.jpg",
+          "language": "en",
+          "location_label": "Geneva, GE",
+          "latitude": "46.204391",
+          "longitude": "6.143158",
+          "main_goal": "compete",
+          "sport_codes": ["padel", "tennis"],
+          "answers": [
+            {
+              "question_id": 1,
+              "option_id": 5
+            }
+          ]
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile updated successfully.",
+            "data": {
+              "user": {},
+              "profile": {},
+              "sports": [],
+              "settings": {}
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Get User Settings",
+        "method": "GET",
+        "url": "/api/v1/profile/settings/",
+        "auth_required": true,
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "language": "fr",
+              "auto_level_post_enabled": true,
+              "biometric_enabled": false,
+              "share_location": true,
+              "notify_push": true,
+              "notify_email": true,
+              "notify_nearby_games": true,
+              "notify_chat": true,
+              "search_radius_km": 20
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Update User Settings",
+        "method": "PATCH",
+        "url": "/api/v1/profile/settings/",
+        "auth_required": true,
+        "notes": "Updates privacy, biometric toggle, notification preferences, search radius, and language (takes effect immediately).",
+        "request_body": {
+          "language": "en",
+          "auto_level_post_enabled": false,
+          "biometric_enabled": true,
+          "share_location": true,
+          "notify_push": true,
+          "notify_email": true,
+          "notify_nearby_games": true,
+          "notify_chat": true,
+          "search_radius_km": 30
+        },
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Settings updated successfully.",
+            "data": {
+              "language": "en",
+              "auto_level_post_enabled": false,
+              "biometric_enabled": true,
+              "share_location": true,
+              "notify_push": true,
+              "notify_email": true,
+              "notify_nearby_games": true,
+              "notify_chat": true,
+              "search_radius_km": 30
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Search Players",
+        "method": "GET",
+        "url": "/api/v1/profile/search/",
+        "auth_required": true,
+        "query_params": {
+          "q": "optional search text (matches full_name or username)",
+          "sport": "optional sport code (padel, tennis, badminton, squash)"
+        },
+        "notes": "Excludes blocked/blocking users automatically.",
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "players": [
+                {
+                  "public_id": "660e8400-e29b-41d4-a716-446655440001",
+                  "username": "player2",
+                  "full_name": "Player Two",
+                  "profile_image_url": null,
+                  "sports": [
+                    {
+                      "sport_code": "padel",
+                      "sport_name": "Padel",
+                      "level": "4.250000",
+                      "display_level": "4.25",
+                      "initial_level": "4.000000",
+                      "rated_matches_count": 2,
+                      "wins_count": 1,
+                      "losses_count": 1,
+                      "is_provisional": true
+                    }
+                  ],
+                  "reliability": {
+                    "is_new_player": true,
+                    "percent": null,
+                    "color": "neutral"
+                  }
+                }
+              ]
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Get Public Player Profile",
+        "method": "GET",
+        "url": "/api/v1/profile/users/<public_id>/",
+        "auth_required": true,
+        "notes": "Returns 404 if either user has blocked the other.",
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "player": {
+                "public_id": "660e8400-e29b-41d4-a716-446655440001",
+                "username": "player2",
+                "full_name": "Player Two",
+                "profile_image_url": null,
+                "sports": [],
+                "reliability": {
+                  "is_new_player": true,
+                  "percent": null,
+                  "color": "neutral"
+                }
+              }
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "List Blocked Users",
+        "method": "GET",
+        "url": "/api/v1/profile/blocks/",
+        "auth_required": true,
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "Profile retrieved successfully.",
+            "data": {
+              "blocked_users": [
+                {
+                  "public_id": "660e8400-e29b-41d4-a716-446655440001",
+                  "full_name": "Player Two",
+                  "username": "player2",
+                  "profile_image_url": null,
+                  "created_at": "2026-12-20T04:18:00Z"
+                }
+              ]
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Block User",
+        "method": "POST",
+        "url": "/api/v1/profile/blocks/",
+        "auth_required": true,
+        "request_body": {
+          "target_public_id": "660e8400-e29b-41d4-a716-446655440001"
+        },
+        "success_response": {
+          "status_code": 201,
+          "body": {
+            "success": true,
+            "statusCode": 201,
+            "message": "User blocked successfully.",
+            "data": {
+              "public_id": "660e8400-e29b-41d4-a716-446655440001",
+              "full_name": "Player Two",
+              "username": "player2",
+              "profile_image_url": null,
+              "created_at": "2026-12-20T04:18:00Z"
+            },
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      },
+      {
+        "name": "Unblock User",
+        "method": "DELETE",
+        "url": "/api/v1/profile/blocks/<public_id>/",
+        "auth_required": true,
+        "request_body": null,
+        "success_response": {
+          "status_code": 200,
+          "body": {
+            "success": true,
+            "statusCode": 200,
+            "message": "User unblocked successfully.",
+            "data": {},
+            "timestamp": "2026-12-20T04:18:00.000000+00:00"
+          }
+        }
+      }
+    ]
+  }
+}

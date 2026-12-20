@@ -1,0 +1,600 @@
+{
+  "info": {
+    "name": "Padelink / AceArena APIs (Auth & Profile)",
+    "description": "Import directly into Postman (File -> Import). Update the `base_url` collection variable if needed. Login automatically saves `access_token` and `refresh_token`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://managing-entity-genuine-bottles.trycloudflare.com"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "target_public_id",
+      "value": "660e8400-e29b-41d4-a716-446655440001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth APIs",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Alex Federer\",\n  \"date_of_birth\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"phone\": \"+41791234567\",\n  \"username\": \"alexf\",\n  \"email\": \"alex@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"confirm_password\": \"StrongPassword123!\",\n  \"language\": \"en\",\n  \"accept_privacy_policy\": true,\n  \"accept_terms_of_service\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/signup/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "signup", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Account created. Please verify your email with the 6-digit OTP sent to your inbox.\",\n  \"data\": {\n    \"user\": {\n      \"public_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"role\": \"player\",\n      \"username\": \"alexf\",\n      \"full_name\": \"Alex Federer\",\n      \"email\": \"alex@example.com\",\n      \"phone\": \"+41791234567\",\n      \"date_of_birth\": \"1995-05-15\",\n      \"gender\": \"male\",\n      \"profile_image_url\": null,\n      \"language\": \"en\",\n      \"is_email_verified\": false,\n      \"status\": \"active\"\n    }\n  },\n  \"timestamp\": \"2026-12-20T06:00:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/verify-otp/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "verify-otp", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Email verified successfully. You can now log in.\",\n  \"data\": {\n    \"user\": {\n      \"public_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"email\": \"alex@example.com\",\n      \"is_email_verified\": true\n    }\n  },\n  \"timestamp\": \"2026-12-20T06:01:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Resend Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/resend-otp/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "resend-otp", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"A new verification code has been sent to your email.\",\n  \"data\": {},\n  \"timestamp\": \"2026-12-20T06:03:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('access_token', json.data.tokens.access);",
+                  "  pm.collectionVariables.set('refresh_token', json.data.tokens.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"StrongPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Logged in successfully.\",\n  \"data\": {\n    \"user\": {\n      \"public_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"role\": \"player\",\n      \"email\": \"alex@example.com\",\n      \"is_email_verified\": true\n    },\n    \"tokens\": {\n      \"access\": \"<jwt_access_token>\",\n      \"refresh\": \"<jwt_refresh_token>\"\n    },\n    \"requires_policy_acceptance\": false,\n    \"pending_policies\": []\n  },\n  \"timestamp\": \"2026-12-20T06:02:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data) {",
+                  "  if (json.data.access) pm.collectionVariables.set('access_token', json.data.access);",
+                  "  if (json.data.refresh) pm.collectionVariables.set('refresh_token', json.data.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/token/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "token", "refresh", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Token refreshed successfully.\",\n  \"data\": {\n    \"access\": \"<new_jwt_access_token>\",\n    \"refresh\": \"<new_jwt_refresh_token>\"\n  },\n  \"timestamp\": \"2026-12-20T06:05:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "logout", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Logged out successfully.\",\n  \"data\": {},\n  \"timestamp\": \"2026-12-20T06:06:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/forgot-password/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "forgot-password", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"If an account exists with this email, a reset code has been sent.\",\n  \"data\": {},\n  \"timestamp\": \"2026-12-20T06:07:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"otp\": \"654321\",\n  \"new_password\": \"NewStrongPassword456!\",\n  \"confirm_password\": \"NewStrongPassword456!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/reset-password/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "reset-password", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Password reset successfully. Please log in with your new password.\",\n  \"data\": {},\n  \"timestamp\": \"2026-12-20T06:08:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current Policies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Language", "value": "en" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/policies/current/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "policies", "current", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"policies\": [\n      {\n        \"id\": 1,\n        \"doc_type\": \"privacy_policy\",\n        \"version\": \"1.0\",\n        \"published_at\": \"2026-12-13T11:14:00Z\",\n        \"content_url\": null,\n        \"content_body\": \"Padelink Privacy Policy v1.0 (placeholder).\"\n      }\n    ]\n  },\n  \"timestamp\": \"2026-12-20T06:09:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Accept Updated Policies",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_document_ids\": [1, 2]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/policies/accept/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "policies", "accept", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Policy accepted successfully.\",\n  \"data\": {\n    \"accepted_policy_ids\": [1, 2]\n  },\n  \"timestamp\": \"2026-12-20T06:10:00+00:00\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Profile APIs",
+      "item": [
+        {
+          "name": "List Sports & Questionnaire",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/sports/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "sports", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"sports\": [\n      {\n        \"id\": 1,\n        \"code\": \"padel\",\n        \"name\": \"Padel\",\n        \"allows_solo\": false,\n        \"allows_duo\": true,\n        \"scoring_unit\": \"games\",\n        \"questions\": []\n      }\n    ]\n  },\n  \"timestamp\": \"2026-12-20T06:11:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Profile Setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location_label\": \"Lausanne, Vaud\",\n  \"map_place_id\": \"ChIJ5aeJzT4ujEcRXu7n0b8f0AA\",\n  \"latitude\": \"46.519653\",\n  \"longitude\": \"6.632273\",\n  \"main_goal\": \"improve\",\n  \"sport_codes\": [\"padel\", \"tennis\"],\n  \"answers\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/setup/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "setup", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile setup completed successfully.\",\n  \"data\": {\n    \"user\": {},\n    \"profile\": {\n      \"location_label\": \"Lausanne, Vaud\",\n      \"latitude\": \"46.519653\",\n      \"longitude\": \"6.632273\",\n      \"main_goal\": \"improve\",\n      \"is_new_player\": true,\n      \"reliability_color\": \"neutral\"\n    },\n    \"sports\": [\n      {\n        \"sport_code\": \"padel\",\n        \"display_level\": \"2.00\",\n        \"is_provisional\": true\n      }\n    ],\n    \"settings\": {}\n  },\n  \"timestamp\": \"2026-12-20T06:12:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/me/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "me", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"user\": {},\n    \"profile\": {},\n    \"sports\": [],\n    \"settings\": {}\n  },\n  \"timestamp\": \"2026-12-20T06:13:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Alex Federer\",\n  \"language\": \"fr\",\n  \"location_label\": \"Geneva, GE\",\n  \"latitude\": \"46.204391\",\n  \"longitude\": \"6.143158\",\n  \"main_goal\": \"compete\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/me/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "me", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile updated successfully.\",\n  \"data\": {\n    \"user\": {},\n    \"profile\": {},\n    \"sports\": [],\n    \"settings\": {}\n  },\n  \"timestamp\": \"2026-12-20T06:14:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get User Settings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/settings/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "settings", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"language\": \"fr\",\n    \"auto_level_post_enabled\": true,\n    \"biometric_enabled\": false,\n    \"share_location\": true,\n    \"notify_push\": true,\n    \"notify_email\": true,\n    \"notify_nearby_games\": true,\n    \"notify_chat\": true,\n    \"search_radius_km\": 20\n  },\n  \"timestamp\": \"2026-12-20T06:15:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update User Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en\",\n  \"auto_level_post_enabled\": false,\n  \"biometric_enabled\": true,\n  \"search_radius_km\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/settings/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "settings", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Settings updated successfully.\",\n  \"data\": {\n    \"language\": \"en\",\n    \"auto_level_post_enabled\": false,\n    \"biometric_enabled\": true,\n    \"search_radius_km\": 30\n  },\n  \"timestamp\": \"2026-12-20T06:16:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Search Players",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/search/?q=Alex&sport=padel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "search", ""],
+              "query": [
+                { "key": "q", "value": "Alex" },
+                { "key": "sport", "value": "padel" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"players\": []\n  },\n  \"timestamp\": \"2026-12-20T06:17:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Public Player Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/users/{{target_public_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "users", "{{target_public_id}}", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"player\": {\n      \"public_id\": \"660e8400-e29b-41d4-a716-446655440001\",\n      \"full_name\": \"Player Two\",\n      \"sports\": [],\n      \"reliability\": {\n        \"is_new_player\": true,\n        \"percent\": null,\n        \"color\": \"neutral\"\n      }\n    }\n  },\n  \"timestamp\": \"2026-12-20T06:18:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Blocked Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/blocks/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "blocks", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully.\",\n  \"data\": {\n    \"blocked_users\": []\n  },\n  \"timestamp\": \"2026-12-20T06:19:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Block User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_public_id\": \"{{target_public_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/blocks/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "blocks", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"User blocked successfully.\",\n  \"data\": {\n    \"public_id\": \"660e8400-e29b-41d4-a716-446655440001\",\n    \"full_name\": \"Player Two\"\n  },\n  \"timestamp\": \"2026-12-20T06:20:00+00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unblock User",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/profile/blocks/{{target_public_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "profile", "blocks", "{{target_public_id}}", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"User unblocked successfully.\",\n  \"data\": {},\n  \"timestamp\": \"2026-12-20T06:21:00+00:00\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

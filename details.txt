@@ -1646,3 +1646,59 @@ API:
 View user profile 
 
 
+
+
+
+=============================================================================================================================================================
+
+part 9: CLIENT CONFIRMATIONS (Nadia & Mégane reply, after backend/DB design was shared) + Excel file "Racket_venues_Geneva_Vaud_3.xls"
+
+A. CONFIRMED DECISIONS
+1. "Other" club fallback: YES, keep it. Player can type club name + address if the club is not in the list.
+   Admin must also be able to add new clubs from the admin dashboard.
+2. Club details: client will provide phone, website and number of courts PER SPORT.
+   Client asked "why do you need number of courts?" -> bookings are done on the club's own website, NOT inside Padelink.
+   => Number of courts is INFORMATIONAL ONLY (shown on club detail screen). It must NOT be used for any logic/availability. Keep it optional.
+3. "Centre Tennis Bulle" canton must be Fribourg (not Vaud).
+4. Legal documents (Privacy Policy + Terms, FR + EN, with version number): client will send once finalized. Use v1.0 placeholder until then.
+5. Email verification: mandatory during signup. Client lets us choose OTP code or link -> DECISION: 6-digit OTP code (already implemented).
+   Flow: Signup -> OTP verify -> Login.
+6. Reliability score:
+   - DISPLAY-ONLY on the player's profile. A low score must NEVER block a player from joining matches.
+   - Calculated over the LAST 10 MATCHES (not 20, not all). If fewer than 10 matches, use the matches available.
+   - Purpose: help other players judge reliability from cancellations / no-shows.
+7. "Most active clubs" in admin dashboard: rank clubs by NUMBER OF MATCHES CREATED at each club.
+8. Initial level questionnaire: keep the questionnaire; WE must PROPOSE a weighted scoring formula (1-10) for client review/approval.
+9. Messages tabs: "Open" / "Closed".
+
+B. EXCEL FILE ANALYSIS (Racket_venues_Geneva_Vaud_3.xls)
+- 22 venues, ONLY cantons GE (9) and VD (13). Columns: Club/venue, City, Canton, Sports reported, Badminton courts, Squash courts,
+  Padel courts, Tennis courts, Phone, Website, Source(s), Notes.
+- This is the only source for BADMINTON and SQUASH clubs (the earlier lists only covered Padel 36 + Tennis 30).
+- NO street address and NO lat/lng in the file (only city + canton) -> we must geocode (address/coordinates) ourselves for distance sorting.
+- Some data is incomplete / "to confirm": missing phone (Granges-Marnand, Leysin), missing court counts, notes like "Nombre de courts à confirmer".
+  Treat court counts as unverified/optional (NULL allowed).
+- Tennis court counts sometimes include indoor/outdoor split only in the Notes column (we do NOT model indoor/outdoor - YAGNI).
+- Same real-world club appears under DIFFERENT NAMES in the two sources, so the final list must be MERGED/DEDUPLICATED manually:
+    Centre sportif de Cologny  == CSC Centre Sportif de Cologny
+    Green Club (Romanel)       == Centre Sportif Green-Club – Romanel
+    Centre Fairplay (Puidoux)  == Centre Sportif Fairplay – Puidoux
+    David Lloyd Country Club Geneva == David Lloyd Club (Bellevue)
+    Tennis, badminton et padel de Vernier == probably Tennis Club Vernier
+    Centre des Sports de Villars == probably Centre Sportif de Villars/Ollon – Rochegrises (confirm)
+    Centre de Tennis de la Veyre, Lunika Tennis Center (Etoy), Tennis Club Yverdon, etc. are NEW (not in the Padel/Tennis lists)
+- Contradictions to confirm with client: David Lloyd is "Padel" only in Excel but is in the Tennis list too (note says tennis total 9);
+  Fairplay appears in Tennis list but the Excel has no tennis count for it.
+- => The final club count is NOT 37 anymore. It is the merged union of: Padel list (36) + Tennis list (30) + Excel (22), minus duplicates.
+
+C. IMPACT ON OUR DESIGN (to apply later, nothing changed in code yet)
+- clubs.address is NOT NULL but source data has no address -> make address NULLABLE (or fill from geocoding). location (lat/lng) stays required (geocode).
+- club_sports.courts_count is NOT NULL DEFAULT 1 -> make it NULLABLE (unknown count). Optional, display-only.
+- Reliability calculation window: last 10 counted matches (config constant, not hard-coded). Never used as a join restriction.
+- "Most active clubs" = COUNT of matches WHERE club_id = X (booked matches only). Matches with court "not booked" only have candidate clubs,
+  and "Other" (custom) clubs are not linked to a registered club -> decide whether to count candidate clubs; also useful: show admin the most
+  frequently typed custom clubs so they can be promoted into registered clubs.
+- Initial level formula must be sent to Nadia for approval before being treated as final.
+- OPEN QUESTION for client: with "calculate on available matches if <10", do we still show "New player" instead of a % under 5 matches
+  (earlier agreed rule), or show the % from match 1?
+- OPEN QUESTION for client: does the "last 10 matches" window count matches excluded from calculation (cancel >= 48h)? Our proposal: last 10 COUNTED matches.

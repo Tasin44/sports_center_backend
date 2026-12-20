@@ -40,6 +40,7 @@ def _extract_client_ip(request) -> str | None:
 
 
 class SignupView(APIView):
+    
     permission_classes = [AllowAny]
     throttle_classes = [StrictAuthRateThrottle]
 
@@ -53,7 +54,7 @@ class SignupView(APIView):
             full_name=data["full_name"],
             email=data["email"],
             password=data["password"],
-            phone=data.get("phone"),
+            # phone=data.get("phone"),
             date_of_birth=data.get("date_of_birth"),
             gender=data.get("gender"),
             username=data.get("username"),

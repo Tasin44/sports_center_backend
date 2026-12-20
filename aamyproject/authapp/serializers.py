@@ -14,7 +14,7 @@ class SignupSerializer(serializers.Serializer):
     gender = serializers.ChoiceField(
         choices=User.Gender.choices, required=False, allow_null=True
     )
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True, allow_null=True)
+    # phone = serializers.CharField(max_length=30, required=False, allow_blank=True, allow_null=True)
     username = serializers.CharField(max_length=30, required=False, allow_blank=True, allow_null=True)
     email = serializers.EmailField(max_length=255)
     password = serializers.CharField(write_only=True, min_length=8, max_length=128)
@@ -109,7 +109,6 @@ class UserSummarySerializer(serializers.ModelSerializer):
             "username",
             "full_name",
             "email",
-            "phone",
             "date_of_birth",
             "gender",
             "profile_image_url",

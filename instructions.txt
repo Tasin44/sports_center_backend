@@ -144,3 +144,28 @@ aamyproject/
     ├── admin.py
     └── tests.py
 ================================================================================
+
+
+================================================================================
+9. CLIENT DECISIONS (Nadia & Mégane, Dec 2026) — MUST FOLLOW
+================================================================================
+- Email verification: mandatory at signup via 6-digit OTP. Flow: Signup -> OTP verify -> Login (unverified users cannot log in).
+- Reliability score: DISPLAY-ONLY (profile). Never block joining/creating matches because of a low score.
+  Window = LAST 10 matches (put in a settings constant, e.g. RELIABILITY_WINDOW_MATCHES = 10); fewer than 10 -> use what exists.
+- "Other" club allowed when court is booked (custom_club_name + custom_club_address). Admin can add/edit/deactivate registered clubs.
+- Number of courts per sport = optional, informational only (booking happens on the club's own website). Never used in business logic.
+- Most active clubs (admin) = ranked by number of matches created at each club.
+- Messages tabs labels: "Open" / "Closed".
+- Initial level formula: propose to client for approval; keep it behind InitialLevelStrategyProtocol so it can be swapped without touching services.
+- Club data source: merge Padel list (36) + Tennis list (30) + Excel (22 venues, GE/VD, only source of Badminton/Squash) and DEDUPLICATE by real club.
+  Bulle is in canton Fribourg. Excel has no address/lat-lng -> geocode. Court counts/phone/website may be NULL.
+- Legal docs: placeholder v1.0 until client sends final FR/EN texts + version number.
+
+
+================================================================================
+10. AI ASSISTANT INTERACTION RULE (USER PREFERENCE)
+================================================================================
+- Whenever the user asks about an error, bug, or troubleshooting issue:
+  * ALWAYS explain the root cause and teach the user step-by-step how to fix it themselves.
+  * NEVER edit code directly to fix an issue unless the user explicitly asks to make the edit.
+- Always respond in Bengali in chat unless the user asks for English output (e.g., client messages).

@@ -199,7 +199,7 @@ class ProfileService:
                 user.username = new_username
                 user_fields_to_update.append("username")
 
-        for field in ("full_name", "phone", "date_of_birth", "gender", "profile_image_url", "language"):
+        for field in ("full_name","date_of_birth", "gender", "profile_image_url", "language"):
             if field in payload:
                 val = payload[field]
                 if isinstance(val, str):
