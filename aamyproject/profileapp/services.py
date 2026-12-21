@@ -115,11 +115,11 @@ class ProfileService:
         self,
         *,
         user: User,
-        location_label: str,
-        latitude: Decimal,
-        longitude: Decimal,
-        map_place_id: str | None = None,
-        main_goal: str | None = None,
+        # location_label: str,
+        # latitude: Decimal,
+        # longitude: Decimal,
+        # map_place_id: str | None = None,
+        # main_goal: str | None = None,
         sport_codes: Sequence[str],
         answers: Sequence[dict[str, int]] = (),
     ) -> dict[str, Any]:
@@ -141,12 +141,12 @@ class ProfileService:
 
         with transaction.atomic():
             profile = self.profile_repo.get_or_create_profile(user)
-            profile.location_label = location_label.strip()
-            profile.map_place_id = map_place_id
-            profile.latitude = latitude
-            profile.longitude = longitude
-            if main_goal:
-                profile.main_goal = main_goal
+            # profile.location_label = location_label.strip()
+            # profile.map_place_id = map_place_id
+            # profile.latitude = latitude
+            # profile.longitude = longitude
+            # if main_goal:
+            #     profile.main_goal = main_goal
             if profile.profile_completed_at is None:
                 profile.profile_completed_at = timezone.now()
             self.profile_repo.save_profile(profile)
@@ -199,7 +199,7 @@ class ProfileService:
                 user.username = new_username
                 user_fields_to_update.append("username")
 
-        for field in ("full_name","date_of_birth", "gender", "profile_image_url", "language"):
+        for field in ("full_name", "date_of_birth", "gender", "profile_image", "profile_image_url", "language"):
             if field in payload:
                 val = payload[field]
                 if isinstance(val, str):

@@ -74,6 +74,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     # phone_verified_at = models.DateTimeField(null=True, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, null=True, blank=True)
+    profile_image = models.FileField(upload_to="profile_images/", null=True, blank=True)
     profile_image_url = models.URLField(max_length=500, null=True, blank=True)
     language = models.CharField(max_length=2, choices=LANGUAGE_CHOICES, default="fr")
     email_verified_at = models.DateTimeField(null=True, blank=True)

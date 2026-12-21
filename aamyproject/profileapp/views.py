@@ -3,6 +3,7 @@ profileapp Thin Views (Presentation Layer ONLY).
 """
 
 from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
@@ -50,16 +51,16 @@ class ProfileSetupView(APIView):
         service = build_profile_service()
         bundle = service.setup_profile(
             user=request.user,
-            location_label=data["location_label"],
-            map_place_id=data.get("map_place_id"),
-            latitude=data["latitude"],
-            longitude=data["longitude"],
-            main_goal=data.get("main_goal"),
+            # location_label=data["location_label"],
+            # map_place_id=data.get("map_place_id"),
+            # latitude=data["latitude"],
+            # longitude=data["longitude"],
+            # main_goal=data.get("main_goal"),
             sport_codes=data["sport_codes"],
             answers=data.get("answers", []),
         )
         return success_response(
-            data=serialize_full_profile(bundle),
+            data=serialize_full_profile(bundle, request=request),
             message_key="profile.setup.success",
             request=request,
             user=request.user,
@@ -69,12 +70,13 @@ class ProfileSetupView(APIView):
 
 class MyProfileView(APIView):
     permission_classes = [IsActiveVerifiedUser]
+    parser_classes = [MultiPartParser, FormParser]
 
     def get(self, request):
         service = build_profile_service()
         bundle = service.get_my_profile(user=request.user)
         return success_response(
-            data=serialize_full_profile(bundle),
+            data=serialize_full_profile(bundle, request=request),
             message_key="profile.fetched",
             request=request,
             user=request.user,
@@ -89,7 +91,7 @@ class MyProfileView(APIView):
             user=request.user, payload=serializer.validated_data
         )
         return success_response(
-            data=serialize_full_profile(bundle),
+            data=serialize_full_profile(bundle, request=request),
             message_key="profile.updated",
             request=request,
             user=request.user,
@@ -136,7 +138,7 @@ class PlayerSearchView(APIView):
             viewer=request.user, query=query, sport_code=sport_code
         )
         return success_response(
-            data={"players": PublicPlayerSerializer(players, many=True).data},
+            data={"players": PublicPlayerSerializer(players, many=True, context={"request": request}).data},
             message_key="profile.fetched",
             request=request,
             user=request.user,
@@ -152,7 +154,7 @@ class PublicPlayerProfileView(APIView):
             viewer=request.user, target_public_id=str(public_id)
         )
         return success_response(
-            data={"player": PublicPlayerSerializer(target).data},
+            data={"player": PublicPlayerSerializer(target, context={"request": request}).data},
             message_key="profile.fetched",
             request=request,
             user=request.user,

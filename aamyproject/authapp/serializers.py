@@ -100,6 +100,7 @@ class PolicyDocumentSerializer(serializers.ModelSerializer):
 
 class UserSummarySerializer(serializers.ModelSerializer):
     is_email_verified = serializers.BooleanField(read_only=True)
+    profile_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -116,3 +117,9 @@ class UserSummarySerializer(serializers.ModelSerializer):
             "is_email_verified",
             "status",
         ]
+
+    def get_profile_image_url(self, obj: User) -> str | None:
+        if obj.profile_image:
+            request = self.context.get("request")
+            return request.build_absolute_uri(obj.profile_image.url) if request else obj.profile_image.url
+        return obj.profile_image_url
