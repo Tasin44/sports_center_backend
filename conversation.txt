@@ -1,0 +1,140 @@
+================================================================================
+SPORTS CENTER BACKEND (Padelink / AceArena) — CONVERSATION & CORE NOTES SUMMARY
+================================================================================
+
+--------------------------------------------------------------------------------
+1. Django Custom User, Manager, OTP & Layered Architecture (authapp)
+--------------------------------------------------------------------------------
+* AbstractBaseUser:
+  - Django-এর ডিফল্ট User মডেলে username দিয়ে লগইন হয়। আমাদের প্রজেক্টে email দিয়ে
+    লগইন ও কাস্টম ফিল্ড (role, language, public_id ইত্যাদি) রাখার জন্য এটি ব্যবহৃত।
+* PermissionsMixin:
+  - is_superuser, groups, user_permissions অটোমেটিক যুক্ত করে, যাতে Django Admin
+    ও পারমিশন সিস্টেম ঠিকমতো কাজ করে।
+* BaseUserManager ও objects = UserManager():
+  - Custom User-এ create_user() ও create_superuser() ডিফাইন করে।
+  - objects = UserManager() দিয়ে User.objects.create_user(...) কল করা যায়।
+* UserManager-এর গুরুত্বপূর্ণ অংশগুলো:
+  - password: str | None = None -> পাসওয়ার্ড থাকতেও পারে, নাও থাকতে পারে (যেমন সোশ্যাল লগইন)।
+  - **extra_fields -> email ও password ছাড়া অতিরিক্ত ফিল্ড (full_name, role, language ইত্যাদি)।
+  - self.normalize_email(email).lower() -> ডুপ্লিকেট ইমেইল আটকাতে পুরো ইমেইল lowercase করে।
+  - set_password() -> পাসওয়ার্ড প্লেইন টেক্সটে না রেখে হ্যাশ করে সেভ করে।
+  - set_unusable_password() -> পাসওয়ার্ড ছাড়া ইউজারের জন্য লগইন-অযোগ্য ভ্যালু সেট করে।
+  - using=self._db -> মাল্টি-ডাটাবেস সাপোর্টের জন্য সঠিক DB-তে সেভ নিশ্চিত করে।
+  - extra_fields.setdefault(...) -> create_superuser-এ ডিফল্ট মান (role=admin, is_staff=True,
+    is_superuser=True) সেট করে, যদি আগে থেকে দেওয়া না থাকে।
+  - public_id = UUIDField(default=uuid.uuid4, unique=True, editable=False) -> API-তে
+    ইন্টারনাল integer id লুকিয়ে নিরাপদ ইউনিক UUID দেখানোর জন্য।
+
+* OTP ও Database Constraints:
+  - code_hash -> DB লিক হলেও আসল ৬-ডিজিট OTP যেন দেখা না যায়, তাই make_password() দিয়ে
+    হ্যাশ করে সেভ করা হয় এবং check_password() দিয়ে মেলানো হয়।
+  - consumed_at -> OTP single-use নিশ্চিত করে। ভেরিফাই/এক্সপায়ার/ম্যাক্স অ্যাটেম্পট/রিসেন্ড হলে
+    সময় বসিয়ে দেওয়া হয়; None থাকলে OTP এখনো অ্যাক্টিভ।
+  - constraints (UniqueConstraint) -> DB লেভেলে ডুপ্লিকেট আটকায়:
+    * PolicyDocument: (doc_type, version)
+    * PolicyDocumentTranslation: (document, language)
+    * UserPolicyAcceptance: (user, policy_document)
+
+* Layered Architecture (views -> services -> repositories -> models):
+  - repositories.py -> শুধু Django ORM কোয়েরি (কোনো বিজনেস লজিক নেই)।
+  - interfaces.py -> typing.Protocol কন্ট্রাক্ট (Dependency Inversion; ইউনিট টেস্টে
+    Fake/Mock রিপোজিটরি ব্যবহার সহজ করে)।
+  - services.py -> আসল বিজনেস লজিক, কুলডাউন, অ্যাটেম্পট চেক, transaction.atomic()।
+  - views.py -> শুধু HTTP request/response, serializer validation ও service কল।
+
+--------------------------------------------------------------------------------
+2. Already Built APIs (মোট ১৮টি Endpoint)
+--------------------------------------------------------------------------------
+* core/ (Common tools):
+  - Standard JSON response envelope (success, statusCode, message, data, timestamp)
+  - Custom exception handler, i18n (fr, en, es, de, it, ar), pagination, throttling,
+    permissions (IsAdminRole, IsPlayerRole, IsActiveVerifiedUser), BaseRepository[ModelT].
+
+* authapp (/api/v1/auth/) — ১০টি API:
+  1. GET  /policies/current/
+  2. POST /signup/
+  3. POST /verify-otp/
+  4. POST /resend-otp/
+  5. POST /login/
+  6. POST /token/refresh/
+  7. POST /logout/
+  8. POST /forgot-password/
+  9. POST /reset-password/
+  10. POST /policies/accept/
+
+* profileapp (/api/v1/profile/) — ৮টি API:
+  1. GET  /sports/
+  2. POST /setup/
+  3. GET  /me/
+  4. PATCH /me/ (multipart/form-data)
+  5. GET / PATCH /settings/
+  6. GET  /search/?q=&sport=
+  7. GET  /users/<public_id>/
+  8. GET / POST /blocks/ ও DELETE /blocks/<public_id>/
+
+--------------------------------------------------------------------------------
+3. Code Review Feedback & Fixes Applied
+--------------------------------------------------------------------------------
+* যা ফিক্স করা হয়েছে:
+  1. aamyproject/profileapp/tests.py: PATCH /profile/me/ টেস্টে format="json" বদলে
+     format="multipart" করা হয়েছে (MyProfileView-এর MultiPartParser/FormParser ও
+     FLUTTER_API_GUIDE.md-এর সাথে মিল রাখতে)।
+  2. aamyproject/authapp/views.py + aamyproject/core/i18n.py: CurrentPoliciesView-তে
+     message_key="profile.fetched" বদলে "auth.policies.fetched" করা হয়েছে (en ও fr
+     ট্রান্সলেশন সহ)।
+
+* ভবিষ্যতে খেয়াল রাখার বিষয়:
+  - settings.py-তে JWT_ACCESS_MINUTES ডিফল্ট 43200 (৩০ দিন) ও REFRESH 365 দিন;
+    প্রোডাকশন .env-এ অ্যাক্সেস টোকেন ১৫-৬০ মিনিটে নামিয়ে নিতে হবে।
+  - authapp/views.py-তে phone এবং profileapp-এ location_label, latitude, longitude,
+    main_goal কমেন্ট করা আছে; Match distance filter-এর আগে এগুলো অন করতে হবে।
+  - Account delete/anonymize (DELETE /profile/me/) এখনো বানানো হয়নি।
+
+--------------------------------------------------------------------------------
+4. Local Environment Setup & Verification
+--------------------------------------------------------------------------------
+* venv/ তৈরি করে aamyproject/requirements.txt ইনস্টল করা হয়েছে:
+  Django 5.2.20, DRF 3.18.3, SimpleJWT 5.5.1, django-cors-headers 4.9.0,
+  python-dotenv 1.2.4, PyMySQL 1.2.4.
+* aamyproject/.env তৈরি করা হয়েছে .env.example থেকে (DB_ENGINE=sqlite, DEBUG=True)।
+* python manage.py migrate এবং python manage.py seed_initial_data চালানো হয়েছে।
+* Superuser তৈরি করা হয়েছে (email: nadia44@gmail.com, username: nadia44, role: admin)।
+  (নিরাপত্তার জন্য পাসওয়ার্ড এই ফাইলে রাখা হয়নি।)
+* python manage.py test authapp profileapp -> Ran 9 tests in 32.735s — OK.
+* সার্ভার চালানোর কমান্ড:
+  .\venv\Scripts\python.exe aamyproject\manage.py runserver
+
+--------------------------------------------------------------------------------
+5. Next APIs to Build (project_flow.txt অনুযায়ী)
+--------------------------------------------------------------------------------
+* ধাপ ২-এর বাকি API:
+  - Device Token API (POST / DELETE /api/v1/auth/device-tokens/)
+  - Report User / Content API (POST /api/v1/profile/reports/)
+  - Delete Account API (DELETE /api/v1/profile/me/)
+  - Change Password API (POST /api/v1/auth/change-password/)
+
+* ধাপ ৩: clubsapp ও matchapp
+  - clubsapp: GET /api/v1/clubs/, GET /api/v1/clubs/<id>/ + seed_clubs কমান্ড
+  - matchapp: create, list/filter, detail, court-status update, nearby players,
+    join requests, invites, waitlist, cancel/republish
+
+* পরবর্তী ধাপসমূহ:
+  - ধাপ ৪: Score Entry, Validation, Disputes, 2-Hour Action Block
+  - ধাপ ৫: Rating Algorithm (K x R x M x (S - P)), Reliability Score, Stats API
+  - ধাপ ৬: Match Group Chat, Direct Messages, Announcements
+  - ধাপ ৭: Community Feed, Stories, Auto Level-Up Post
+  - ধাপ ৮: Support Tickets ও Background Jobs (outbox_events / reminders)
+  - ধাপ ৯: Admin Web Dashboard & Analytics
+
+--------------------------------------------------------------------------------
+6. Clubs Upload & seed_clubs Command
+--------------------------------------------------------------------------------
+* ক্লাবের লিস্ট (CSV / Excel / JSON / text) দিলে clubsapp মডেল তৈরি করে Django Admin-এ
+  রেজিস্টার করা হবে এবং একটি management command বানানো হবে:
+    python manage.py seed_clubs
+* এটি update_or_create() ব্যবহার করে idempotent হবে:
+  - প্রথমবার: সব ৩৭টি ক্লাব DB-তে নতুন করে ইনসার্ট হবে এবং Admin-এ দেখা যাবে।
+  - বারবার চালালে: কোনো ডুপ্লিকেট হবে না; শুধু পরিবর্তিত তথ্য আপডেট হবে বা নতুন ক্লাব যোগ হবে।
+* ডেটা আলাদা clubs_data.json / .csv ফাইলে রাখা হবে, যাতে কোড না বদলেই আপডেট করা যায়।
+================================================================================
