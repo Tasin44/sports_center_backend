@@ -138,3 +138,23 @@ SPORTS CENTER BACKEND (Padelink / AceArena) — CONVERSATION & CORE NOTES SUMMAR
   - বারবার চালালে: কোনো ডুপ্লিকেট হবে না; শুধু পরিবর্তিত তথ্য আপডেট হবে বা নতুন ক্লাব যোগ হবে।
 * ডেটা আলাদা clubs_data.json / .csv ফাইলে রাখা হবে, যাতে কোড না বদলেই আপডেট করা যায়।
 ================================================================================
+
+--------------------------------------------------------------------------------
+7. clubsapp, clubs_merged.csv & seed_clubs Verification (Completed)
+--------------------------------------------------------------------------------
+* clubs_merged.csv তৈরি করা হয়েছে:
+  - PDF লিস্ট (36) + 18_Dec_Racket_venues_Geneva_Vaud 3.xls (21) মার্জ করে
+    মোট 51টি ইউনিক ক্লাব (pdf: 30, xls: 15, both: 6)।
+  - Tennis Club Granges (Valais) ও Centre sportif de Granges-Marnand (Vaud)
+    আলাদা ক্লাব হিসেবেই রাখা হয়েছে।
+  - এখনো মিসিং: address, postal_code, latitude, longitude (Match distance filter-এর জন্য দরকার)।
+* clubsapp তৈরি ও settings.py-তে রেজিস্টার করা হয়েছে:
+  - models.py: Club ও ClubSport (ManyToMany + courts_count)।
+  - admin.py: ClubAdmin (list_filter, search_fields, ClubSportInline) সহ Admin-এ রেজিস্টার।
+  - management/commands/seed_clubs.py: idempotent update_or_create() কমান্ড (--csv অপশনসহ)।
+* ভেরিফিকেশন (২ বার চালানো হয়েছে):
+  - ১ম বার: created=51, updated=0, club_sport_links=103, total_clubs=51
+  - ২য় বার: created=0, updated=51, club_sport_links=103, total_clubs=51 (কোনো ডুপ্লিকেট নেই)
+* কমান্ড:
+  .\venv\Scripts\python.exe aamyproject\manage.py seed_clubs
+================================================================================
