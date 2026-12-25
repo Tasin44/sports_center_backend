@@ -228,7 +228,7 @@ class CurrentPoliciesView(APIView):
                     policies, many=True, context={"language": language}
                 ).data
             },
-            message_key="profile.fetched",
+            message_key="auth.policies.fetched",
             request=request,
             user=request.user,
         )

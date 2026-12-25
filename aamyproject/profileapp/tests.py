@@ -90,7 +90,7 @@ class ProfileFlowTests(APITestCase):
                 "language": "fr",
                 "email": "hacked@example.com",
             },
-            format="json",
+            format="multipart",
         )
         self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
