@@ -1,0 +1,52 @@
+﻿slug,name,city,canton,sports,padel_courts,tennis_courts,badminton_courts,squash_courts,address,postal_code,latitude,longitude,phone,website,source,notes,is_active
+tpc-biel-bienne,TPC Biel-Bienne,Bienne,Berne,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-mamassis-bossonnens,Tennis Club Mamassis – Bossonnens,Bossonens,Fribourg,"padel,tennis",,,,,,,,,,true,pdf,,true
+padel-tennis-tc-cheyres-chables,Padel Tennis - TC Cheyres-Châbles,Cheyres-Châbles,Fribourg,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-de-marly,Tennis Club de Marly,Marly,Fribourg,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-und-squash-center-murten,Tennis und Squash-Center Murten,Murten,Fribourg,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-et-badminton-daire,Tennis et badminton d’Aïre,Aïre,Genève,"tennis,badminton",,5,5,,,,,,+41 22 306 07 77,https://www.vernier.ch/lieux/tennis-et-badminton-daire,xls,Tennis 4 extérieurs et 1 couvert.,true
+david-lloyd-club,David Lloyd Club,Bellevue,Genève,"padel,tennis",4,,,,,,,,+41 22 959 79 00,https://www.davidlloyd.ch/fr-ch/clubs/country-club-geneva/,both,"Page anglaise contradictoire sur la répartition intérieur/extérieur du tennis, total 9.",true
+tennis-club-bernex,Tennis Club Bernex,Bernex,Genève,"padel,tennis",,,,,,,,,,true,pdf,,true
+centre-sportif-du-bois-des-freres,Centre sportif du Bois-des-Frères,Châtelaine,Genève,"tennis,badminton",,3,,,,,,,+41 22 418 87 00,https://www.geneve.ch/bois-des-freres,xls,"Badminton en salle polyvalente, nombre à confirmer.",true
+tennis-club-collonge-bellerive,Tennis Club Collonge-Bellerive,Collonge-Bellerive,Genève,"padel,tennis",,,,,,,,,,true,pdf,,true
+csc-centre-sportif-de-cologny,CSC Centre Sportif de Cologny,Cologny,Genève,"padel,tennis,badminton,squash",1,6,2,5,,,,,+41 22 349 81 19,https://www.cs-cologny.ch,both,Tennis 6 extérieurs et 2 couverts. Source tennis https://www.cs-cologny.ch/presentation-tennis.html,true
+centre-sportif-de-la-queue-darve,Centre sportif de la Queue-d’Arve,Genève,Genève,"badminton,squash",,,10,4,,,,,+41 22 418 44 44,https://www.geneve.ch/queue-arve,xls,"Badminton en salles polyvalentes, capacité selon configuration.",true
+tennis-club-lancy-fraisiers,Tennis Club Lancy-Fraisiers,Lancy,Genève,"padel,tennis",,,,,,,,,,true,pdf,,true
+centre-sportif-de-maisonnex,Centre sportif de Maisonnex,Meyrin,Genève,"padel,tennis,squash",3,10,,4,,,,,+41 22 782 91 31,https://www.meyrin.ch/fr/maisonnex,xls,Tennis 4 couverts et 6 extérieurs selon page actuelle.,true
+fondation-des-evaux,Fondation des Evaux,Onex,Genève,"padel,tennis",,,,,,,,,,true,pdf,,true
+squash-club-de-geneve,Squash Club de Genève,Pregny-Chambésy,Genève,squash,,,,5,,,,,+41 22 758 22 07,https://www.geneva-squash.com,xls,,true
+tennis-club-vernier,Tennis Club Vernier,Vernier,Genève,"padel,tennis,badminton",2,9,6,,,,,,+41 22 306 07 76,https://www.vernier.ch/lieux/tennis-badminton-et-padel-de-vernier,both,Tennis 4 extérieurs et 5 couverts.,true
+centre-sportif-universitaire-csu-champel,Centre Sportif Universitaire (CSU) – Champel,Ville de Genève,Genève,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-drizia-miremont,Tennis Club Drizia-Miremont,Ville de Genève,Genève,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-padel-club-courtedoux,Tennis Padel Club Courtedoux,Courtedoux,Jura,"padel,tennis",,,,,,,,,,true,pdf,,true
+centre-sportif-du-vignoble-colombier,Centre Sportif du Vignoble – Colombier,Colombier,Neuchâtel,"padel,tennis",,,,,,,,,,true,pdf,,true
+cis-marin,CIS Marin,Marin-Épargnier,Neuchâtel,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-collombey-muraz,Tennis Club Collombey-Muraz,Collombey-Muraz,Valais,"padel,tennis",,,,,,,,,,true,pdf,,true
+crans-montana-sports-center,Crans Montana Sports Center,Crans Montana,Valais,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-granges,Tennis Club Granges,Granges,Valais,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-martigny,Tennis Club Martigny,Martigny,Valais,"padel,tennis",,,,,,,,,,true,pdf,,true
+padel-de-riddes-sportup,Padel de Riddes - SportUP,Saint-Léonard,Valais,padel,,,,,,,,,,true,pdf,,true
+cs-verbier-val-de-bagnes,CS Verbier-Val de Bagnes,Val de Bagnes,Valais,"padel,tennis",,,,,,,,,,true,pdf,,true
+tennis-club-torgon,Tennis Club Torgon,Vionnaz,Valais,padel,,,,,,,,,,true,pdf,,true
+tennis-club-aigle,Tennis Club Aigle,Aigle,Vaud,"padel,tennis",,,,,,,,,,true,pdf,,true
+centre-tennis-bulle,Centre Tennis Bulle,Bulle,Vaud,"padel,tennis",,,,,,,,,,true,pdf,,true
+everness-hotel-resort,Everness hôtel & resort,Chavannes-de-Bogis,Vaud,padel,,,,,,,,,,true,pdf,,true
+tennis-padel-crans,Tennis Padel Crans,Crans-près-Céligny,Vaud,"padel,tennis",,,,,,,,,,true,pdf,,true
+lunika-tennis-center,Lunika Tennis Center,Etoy,Vaud,"padel,tennis",3,2,,,,,,,+41 21 808 00 26,https://tennis-etoy.padelparc.ch/,xls,,true
+lets-go-fitness-gland,Let’s Go Fitness Gland,Gland,Vaud,squash,,,,4,,,,,+41 22 364 31 45,https://www.letsgofitness.ch/fr/club/gland/,xls,Nombre de courts à confirmer.,true
+tc-gland,TC Gland,Gland,Vaud,"padel,tennis",,,,,,,,,,true,pdf,,true
+padel-grandson,Padel Grandson,Grandson,Vaud,padel,,,,,,,,,,true,pdf,,true
+centre-sportif-de-granges-marnand,Centre sportif de Granges-Marnand,Granges-près-Marnand,Vaud,"padel,tennis,badminton,squash",1,3,2,2,,,,,,https://tennisgranges.ch,xls,Badminton selon les jours et la saison.,true
+tennis-club-stade-lausanne,Tennis Club Stade-Lausanne,Lausanne,Vaud,padel,,,,,,,,,,true,pdf,,true
+urban-padel-lausanne,Urban Padel Lausanne,Lausanne,Vaud,padel,,,,,,,,,,true,pdf,,true
+centre-sportif-de-la-piscine,Centre sportif de la Piscine,Leysin,Vaud,"padel,tennis,badminton,squash",1,6,4,2,,,,,,https://sportleysin.ch,xls,Autres sports à vérifier pour la réservation individuelle.,true
+tennis-club-morges,Tennis Club Morges,Morges,Vaud,"padel,tennis",,,,,,,,,,true,pdf,,true
+newform-sports-center,Newform Sports Center,Payerne,Vaud,squash,,,,2,,,,,+41 26 660 82 82,https://www.newformfitness.club,xls,Nombre de courts à confirmer.,true
+centre-de-badminton-malley-b4l,Centre de badminton Malley / B4L,Prilly,Vaud,badminton,,,16,,,,,,+41 21 624 22 21,https://www.badmintonlausanne.ch,xls,,true
+centre-sportif-fairplay-puidoux,Centre Sportif Fairplay – Puidoux,Puidoux,Vaud,"padel,tennis,badminton,squash",4,,4,4,,,,,+41 21 946 42 46,https://centrefairplay.ch,both,"Badminton sur un court de tennis, selon configuration.",true
+squash-lausanne,Squash Lausanne,Renens,Vaud,squash,,,,5,,,,,+41 21 634 10 00,https://www.squashlausanne.ch,xls,,true
+centre-sportif-green-club-romanel,Centre Sportif Green-Club – Romanel,Romanel,Vaud,"padel,tennis,badminton,squash",4,10,4,3,,,,,+41 21 648 34 54,https://green-club.ch,both,"Padel 4 selon annuaire secondaire. Tennis 10 selon brochure communale 2024, à confirmer.",true
+centre-de-tennis-de-la-veyre,Centre de Tennis de la Veyre,Saint-Légier,Vaud,"tennis,badminton",,15,4,,,,,,+41 21 921 49 79,https://cvtennis.ch,xls,,true
+centre-sportif-de-villars-ollon-rochegrises,Centre Sportif de Villars/Ollon – Rochegrises,Villars/Ollon,Vaud,"padel,tennis,squash",1,6,,2,,,,,+41 24 495 30 30,https://www.alpesvaudoises.ch/fr/Z70/villars/centre-des-sports-villars,both,Nombre de courts à confirmer.,true
+centre-de-badminton-yverdon,Centre de badminton Yverdon,Yverdon-les-Bains,Vaud,badminton,,,12,,,,,,+41 24 426 27 21,https://www.badmintonyverdon.ch,xls,,true
+tennis-club-yverdon,Tennis Club Yverdon,Yverdon-les-Bains,Vaud,"tennis,squash",,7,,4,,,,,+41 24 425 62 84,https://tcy.ch,xls,Tennis 4 extérieurs et 3 intérieurs.,true

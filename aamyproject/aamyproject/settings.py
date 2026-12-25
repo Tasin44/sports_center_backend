@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "core",
     "authapp",
     "profileapp",
+    "clubsapp",
 ]
 
 MIDDLEWARE = [
